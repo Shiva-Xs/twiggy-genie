@@ -1,7 +1,7 @@
 import { locate } from "../../shared/cities.ts";
 import type { Cart, Profile } from "../../shared/types.ts";
 import { TwiggyError } from "../errors.ts";
-import { type Dish, getDish, getRestaurant, type Restaurant, toDish } from "./catalogue.ts";
+import { type Dish, type DishRow, getDishAndRestaurant, RESTAURANT_COLUMNS, type Restaurant, type RestaurantRow, toDish, toRestaurant } from "./catalogue.ts";
 import { etaMinutes } from "./eta.ts";
 import { assertAllowed, extraConfirmationReasons, profileNotes } from "./guardrails.ts";
 
@@ -9,20 +9,29 @@ export const MAX_QUANTITY = 20;
 
 export type LoadedCart = { restaurant: Restaurant; lines: { dish: Dish; quantity: number }[] };
 
-export async function loadCart(db: D1Database, userId: string): Promise<LoadedCart | null> {
-  const [cart, items] = await db.batch([
-    db.prepare("SELECT restaurant_id FROM carts WHERE user_id = ?").bind(userId),
-    db
-      .prepare("SELECT d.*, i.quantity FROM cart_items i JOIN dishes d ON d.id = i.dish_id WHERE i.user_id = ? ORDER BY d.id")
-      .bind(userId),
-  ]);
-  const restaurantId = (cart!.results[0] as { restaurant_id: string } | undefined)?.restaurant_id;
-  if (!restaurantId || !items!.results.length) return null;
-  const lines = (items!.results as (Parameters<typeof toDish>[0] & { quantity: number })[]).map(({ quantity, ...row }) => ({
-    dish: toDish(row),
-    quantity,
-  }));
-  return { restaurant: await getRestaurant(db, restaurantId), lines };
+// Every trip to D1 costs tens of milliseconds, so reads that belong together go in one batch.
+const cartQueries = (db: D1Database, userId: string) => [
+  db.prepare(`SELECT ${RESTAURANT_COLUMNS} FROM restaurants WHERE id = (SELECT restaurant_id FROM carts WHERE user_id = ?)`).bind(userId),
+  db
+    .prepare("SELECT d.*, i.quantity FROM cart_items i JOIN dishes d ON d.id = i.dish_id WHERE i.user_id = ? ORDER BY d.id")
+    .bind(userId),
+];
+
+function readCart([restaurants, items]: D1Result[]): LoadedCart | null {
+  const restaurant = restaurants!.results[0] as RestaurantRow | undefined;
+  if (!restaurant || !items!.results.length) return null;
+  return {
+    restaurant: toRestaurant(restaurant),
+    lines: (items!.results as (DishRow & { quantity: number })[]).map(({ quantity, ...row }) => ({ dish: toDish(row), quantity })),
+  };
+}
+
+export const loadCart = async (db: D1Database, userId: string) => readCart(await db.batch(cartQueries(db, userId)));
+
+/** Runs the writes and reads the cart back in one transaction. */
+async function writeCart(db: D1Database, userId: string, profile: Profile, writes: D1PreparedStatement[]): Promise<Cart> {
+  const results = await db.batch([...writes, ...cartQueries(db, userId)]);
+  return describeCart(readCart(results.slice(-2)), profile);
 }
 
 export const cartTotal = (cart: LoadedCart) => cart.lines.reduce((sum, l) => sum + l.dish.price * l.quantity, 0);
@@ -67,17 +76,14 @@ export type AddToCart = { dish_id: string; quantity?: number; mode?: "add" | "se
  */
 export async function addToCart(db: D1Database, userId: string, profile: Profile, input: AddToCart): Promise<Cart> {
   const { mode = "add", quantity = 1 } = input;
-  const dish = await getDish(db, input.dish_id);
-  const cart = await loadCart(db, userId);
+  const [{ dish, restaurant }, cart] = await Promise.all([getDishAndRestaurant(db, input.dish_id), loadCart(db, userId)]);
 
   if (mode === "set" && quantity === 0) {
-    await db.prepare("DELETE FROM cart_items WHERE user_id = ? AND dish_id = ?").bind(userId, dish.id).run();
-    return viewCart(db, userId, profile);
+    return writeCart(db, userId, profile, [db.prepare("DELETE FROM cart_items WHERE user_id = ? AND dish_id = ?").bind(userId, dish.id)]);
   }
   if (quantity < 1) throw new TwiggyError("BAD_REQUEST", 'Quantity must be at least 1. To remove a dish, use mode "set" with quantity 0.');
 
   assertAllowed(dish, profile);
-  const restaurant = await getRestaurant(db, dish.restaurant_id);
   assertCanOrderFrom(restaurant, profile);
 
   const switching = cart !== null && cart.restaurant.id !== restaurant.id;
@@ -92,7 +98,7 @@ export async function addToCart(db: D1Database, userId: string, profile: Profile
   const next = mode === "set" ? quantity : current + quantity;
   if (next > MAX_QUANTITY) throw new TwiggyError("BAD_REQUEST", `At most ${MAX_QUANTITY} of one dish per order.`);
 
-  await db.batch([
+  return writeCart(db, userId, profile, [
     ...(switching ? [db.prepare("DELETE FROM cart_items WHERE user_id = ?").bind(userId)] : []),
     db
       .prepare("INSERT INTO carts (user_id, restaurant_id) VALUES (?1, ?2) ON CONFLICT (user_id) DO UPDATE SET restaurant_id = ?2")
@@ -101,9 +107,7 @@ export async function addToCart(db: D1Database, userId: string, profile: Profile
       .prepare("INSERT INTO cart_items (user_id, dish_id, quantity) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, dish_id) DO UPDATE SET quantity = ?3")
       .bind(userId, dish.id, next),
   ]);
-  return viewCart(db, userId, profile);
 }
 
-export async function clearCart(db: D1Database, userId: string) {
-  await db.prepare("DELETE FROM carts WHERE user_id = ?").bind(userId).run();
-}
+export const clearCart = (db: D1Database, userId: string, profile: Profile) =>
+  writeCart(db, userId, profile, [db.prepare("DELETE FROM carts WHERE user_id = ?").bind(userId)]);

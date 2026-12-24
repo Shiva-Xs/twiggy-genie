@@ -6,6 +6,8 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // Run beside the database in Singapore: one request makes several trips to D1.
+  "placement": { "region": "aws:ap-southeast-1" },
   "observability": { "enabled": true },
   "assets": {
     "directory": "dist",
@@ -14,7 +16,7 @@
     "run_worker_first": ["/api/*", "/mcp", "/.well-known/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "twiggy-genie", "database_id": "5792ee68-6c90-4149-b7a0-3b509d479d83", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "twiggy-genie-db", "database_id": "626ed266-0ff7-410e-b91b-a74a4ee64704", "migrations_dir": "migrations" }
   ],
   // Backup LLM for Genie, used when Gemini fails or is out of quota.
   "ai": { "binding": "AI" },

@@ -21,19 +21,19 @@ type OrderRow = {
   address: string;
   placed_at: number;
 };
-const SELECT_ORDER = "SELECT o.*, r.name AS restaurant_name FROM orders o JOIN restaurants r ON r.id = o.restaurant_id";
 
-async function hydrate(db: D1Database, rows: OrderRow[]): Promise<Order[]> {
-  if (!rows.length) return [];
-  const ids = rows.map((r) => r.id);
-  const marks = ids.map(() => "?").join(",");
-  const [items, events] = await db.batch([
-    db.prepare(`SELECT order_id, dish_id, name, price, quantity FROM order_items WHERE order_id IN (${marks})`).bind(...ids),
-    db.prepare(`SELECT order_id, status, at FROM order_events WHERE order_id IN (${marks}) ORDER BY at`).bind(...ids),
+/** Loads orders with their items and timeline in one batch. `which` picks the order ids. */
+async function loadOrders(db: D1Database, which: string, ...params: (string | number)[]): Promise<Order[]> {
+  const [orders, items, events] = await db.batch([
+    db
+      .prepare(`SELECT o.*, r.name AS restaurant_name FROM orders o JOIN restaurants r ON r.id = o.restaurant_id WHERE o.id IN (${which}) ORDER BY o.placed_at DESC`)
+      .bind(...params),
+    db.prepare(`SELECT order_id, dish_id, name, price, quantity FROM order_items WHERE order_id IN (${which})`).bind(...params),
+    db.prepare(`SELECT order_id, status, at FROM order_events WHERE order_id IN (${which}) ORDER BY at`).bind(...params),
   ]);
   const itemRows = items!.results as (Order["items"][number] & { order_id: string })[];
   const eventRows = events!.results as { order_id: string; status: OrderStatus; at: number }[];
-  return rows.map((row) => ({
+  return (orders!.results as OrderRow[]).map((row) => ({
     order_id: row.id,
     status: row.status,
     restaurant: { id: row.restaurant_id, name: row.restaurant_name },
@@ -48,15 +48,13 @@ async function hydrate(db: D1Database, rows: OrderRow[]): Promise<Order[]> {
 }
 
 export async function getOrder(db: D1Database, userId: string, orderId: string): Promise<Order> {
-  const row = await db.prepare(`${SELECT_ORDER} WHERE o.id = ? AND o.user_id = ?`).bind(orderId, userId).first<OrderRow>();
-  if (!row) throw new TwiggyError("NOT_FOUND", `There is no order ${orderId} on this account.`);
-  return (await hydrate(db, [row]))[0]!;
+  const [order] = await loadOrders(db, "SELECT id FROM orders WHERE id = ? AND user_id = ?", orderId, userId);
+  if (!order) throw new TwiggyError("NOT_FOUND", `There is no order ${orderId} on this account.`);
+  return order;
 }
 
-export async function recentOrders(db: D1Database, userId: string, limit = 5): Promise<Order[]> {
-  const { results } = await db.prepare(`${SELECT_ORDER} WHERE o.user_id = ? ORDER BY o.placed_at DESC LIMIT ?`).bind(userId, limit).all<OrderRow>();
-  return hydrate(db, results);
-}
+export const recentOrders = (db: D1Database, userId: string, limit = 5) =>
+  loadOrders(db, "SELECT id FROM orders WHERE user_id = ? ORDER BY placed_at DESC LIMIT ?", userId, limit);
 
 /**
  * Moves an order from one status to the next, and only if it is still in the first.

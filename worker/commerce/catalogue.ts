@@ -31,26 +31,27 @@ export type Dish = {
 
 // `description` is left out on purpose. It is free text written by restaurants,
 // some of it carries prompt injections, and nothing below needs it.
-const RESTAURANT_COLUMNS = "id, name, city, cuisine, lat, lng, rating, open_hours, is_open, price_band";
+export const RESTAURANT_COLUMNS = "id, name, city, cuisine, lat, lng, rating, open_hours, is_open, price_band";
 type Raw<T> = { [K in keyof T]: T[K] extends boolean ? number : T[K] extends string[] ? string : T[K] };
 
-const toRestaurant = (row: Raw<Restaurant>): Restaurant => ({ ...row, is_open: row.is_open === 1 });
-export const toDish = (row: Raw<Dish>): Dish => ({
+export type RestaurantRow = Raw<Restaurant>;
+export type DishRow = Raw<Dish>;
+
+export const toRestaurant = (row: RestaurantRow): Restaurant => ({ ...row, is_open: row.is_open === 1 });
+export const toDish = (row: DishRow): Dish => ({
   ...row,
   jain_friendly: row.jain_friendly === 1,
   allergens: JSON.parse(row.allergens) as string[],
 });
 
-export async function getRestaurant(db: D1Database, id: string): Promise<Restaurant> {
-  const row = await db.prepare(`SELECT ${RESTAURANT_COLUMNS} FROM restaurants WHERE id = ?`).bind(id).first<Raw<Restaurant>>();
-  if (!row) throw new TwiggyError("NOT_FOUND", `There is no restaurant ${id}.`);
-  return toRestaurant(row);
-}
-
-export async function getDish(db: D1Database, id: string): Promise<Dish> {
-  const row = await db.prepare("SELECT * FROM dishes WHERE id = ?").bind(id).first<Raw<Dish>>();
-  if (!row) throw new TwiggyError("NOT_FOUND", `There is no dish ${id}.`);
-  return toDish(row);
+export async function getDishAndRestaurant(db: D1Database, dishId: string): Promise<{ dish: Dish; restaurant: Restaurant }> {
+  const [dishes, restaurants] = await db.batch([
+    db.prepare("SELECT * FROM dishes WHERE id = ?").bind(dishId),
+    db.prepare(`SELECT ${RESTAURANT_COLUMNS} FROM restaurants WHERE id = (SELECT restaurant_id FROM dishes WHERE id = ?)`).bind(dishId),
+  ]);
+  const dish = dishes!.results[0] as DishRow | undefined;
+  if (!dish) throw new TwiggyError("NOT_FOUND", `There is no dish ${dishId}.`);
+  return { dish: toDish(dish), restaurant: toRestaurant(restaurants!.results[0] as RestaurantRow) };
 }
 
 export type MenuDish = Omit<Dish, "restaurant_id"> & { eta_minutes: number; allowed: boolean; blocked_reason?: string };
@@ -71,9 +72,14 @@ function toMenuDish({ restaurant_id: _, ...dish }: Dish, restaurant: Restaurant,
 
 /** The whole menu. Dishes this user can't have stay visible but are marked, so an assistant can explain why. */
 export async function getMenu(db: D1Database, restaurantId: string, profile: Profile) {
-  const restaurant = await getRestaurant(db, restaurantId);
-  const { results } = await db.prepare("SELECT * FROM dishes WHERE restaurant_id = ? ORDER BY id").bind(restaurantId).all<Raw<Dish>>();
-  const dishes = results.map(toDish).map((dish) => toMenuDish(dish, restaurant, profile, blockFor(dish, profile)));
+  const [restaurants, rows] = await db.batch([
+    db.prepare(`SELECT ${RESTAURANT_COLUMNS} FROM restaurants WHERE id = ?`).bind(restaurantId),
+    db.prepare("SELECT * FROM dishes WHERE restaurant_id = ? ORDER BY id").bind(restaurantId),
+  ]);
+  const row = restaurants!.results[0] as RestaurantRow | undefined;
+  if (!row) throw new TwiggyError("NOT_FOUND", `There is no restaurant ${restaurantId}.`);
+  const restaurant = toRestaurant(row);
+  const dishes = (rows!.results as DishRow[]).map(toDish).map((dish) => toMenuDish(dish, restaurant, profile, blockFor(dish, profile)));
   return { restaurant: summarise(restaurant, profile), dishes };
 }
 
@@ -116,13 +122,13 @@ export async function searchRestaurants(db: D1Database, filters: SearchFilters, 
     db.prepare(`SELECT ${RESTAURANT_COLUMNS} FROM restaurants WHERE city = ?`).bind(profile.city),
     db.prepare("SELECT d.* FROM restaurants r JOIN dishes d ON d.restaurant_id = r.id WHERE r.city = ?").bind(profile.city),
   ]);
-  const byRestaurant = Map.groupBy((dishRows!.results as Raw<Dish>[]).map(toDish), (d) => d.restaurant_id);
+  const byRestaurant = Map.groupBy((dishRows!.results as DishRow[]).map(toDish), (d) => d.restaurant_id);
 
   let closed = 0;
   const blocked = { allergen: 0, diet: 0, examples: [] as string[] };
   const found: (RestaurantSummary & { matching_dishes: number; dishes: MenuDish[] })[] = [];
 
-  for (const restaurant of (restaurantRows!.results as Raw<Restaurant>[]).map(toRestaurant)) {
+  for (const restaurant of (restaurantRows!.results as RestaurantRow[]).map(toRestaurant)) {
     if (cuisine && !matches(restaurant.cuisine, words(cuisine))) continue;
     if (filters.min_rating && restaurant.rating < filters.min_rating) continue;
     const nameMatches = needles.length > 0 && matches(restaurant.name, needles);

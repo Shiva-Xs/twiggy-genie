@@ -23,26 +23,27 @@ export function commerceFor(env: Env, user: User) {
     cart: () => viewCart(DB, id, profile),
     async addToCart(input: AddToCart): Promise<Cart> {
       const cart = await addToCart(DB, id, profile, input);
-      await cartChanged();
+      cartChanged();
       return cart;
     },
     async clearCart(): Promise<Cart> {
-      await clearCart(DB, id);
-      await cartChanged();
-      return viewCart(DB, id, profile);
+      const cart = await clearCart(DB, id, profile);
+      cartChanged();
+      return cart;
     },
     preview: (maxTotal?: number) => previewOrder(DB, id, profile, maxTotal),
     async place(confirmationId: string): Promise<Order> {
       const order = await placeOrder(DB, id, profile, confirmationId);
       await env.ORDER_SIMULATOR.getByName(order.order_id).start({ orderId: order.order_id, userId: id, restaurant: order.restaurant.name });
-      await Promise.all([cartChanged(), orderChanged(order)]);
+      cartChanged();
+      orderChanged(order);
       return order;
     },
     order: (orderId: string) => getOrder(DB, id, orderId),
     recentOrders: () => recentOrders(DB, id),
     async cancel(orderId: string): Promise<Order> {
       const order = await cancelOrder(DB, id, orderId);
-      await orderChanged(order);
+      orderChanged(order);
       return order;
     },
   };

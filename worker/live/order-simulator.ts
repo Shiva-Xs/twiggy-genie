@@ -22,7 +22,7 @@ export class OrderSimulator extends DurableObject<Env> {
     const step = row && LIFECYCLE[row.status];
     // Gone, cancelled or already delivered: nothing left to do.
     if (!step || !(await transition(this.env.DB, job.orderId, row.status, step.next))) return this.ctx.storage.deleteAll();
-    await publish(this.env, job.userId, { type: "order", order_id: job.orderId, status: step.next, restaurant: job.restaurant });
+    publish(this.env, job.userId, { type: "order", order_id: job.orderId, status: step.next, restaurant: job.restaurant });
     await this.scheduleAfter(step.next);
   }
 

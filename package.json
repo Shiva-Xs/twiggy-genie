@@ -14,8 +14,8 @@
     "test": "vitest run",
     "types": "wrangler types",
     "seed:build": "node scripts/build-seed.ts",
-    "db:local": "wrangler d1 migrations apply twiggy-genie --local",
-    "db:remote": "wrangler d1 migrations apply twiggy-genie --remote",
+    "db:local": "wrangler d1 migrations apply twiggy-genie-db --local",
+    "db:remote": "wrangler d1 migrations apply twiggy-genie-db --remote",
     "evals": "node evals/run.ts",
     "deploy": "npm run build && wrangler deploy"
   },

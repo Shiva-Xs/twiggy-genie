@@ -1,4 +1,4 @@
-import { DurableObject } from "cloudflare:workers";
+import { DurableObject, waitUntil } from "cloudflare:workers";
 import type { LiveEvent } from "../../shared/types.ts";
 
 /**
@@ -19,11 +19,11 @@ export class UserHub extends DurableObject<Env> {
   }
 }
 
-/** Best effort: a failed push must never fail the order that caused it. */
-export async function publish(env: Env, userId: string, event: LiveEvent) {
-  try {
-    await env.USER_HUB.getByName(userId).publish(event);
-  } catch (error) {
-    console.error("live push failed", error);
-  }
+/** Sent after the response, and best effort: a failed push must never slow down or fail an order. */
+export function publish(env: Env, userId: string, event: LiveEvent) {
+  waitUntil(
+    env.USER_HUB.getByName(userId)
+      .publish(event)
+      .catch((error: unknown) => console.error("live push failed", error)),
+  );
 }
