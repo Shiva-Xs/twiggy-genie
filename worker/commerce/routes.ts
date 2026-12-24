@@ -34,5 +34,4 @@ export const commerce = new Hono<App>()
   .post("/orders", async (c) => c.json(await commerceFor(c.env, c.get("user")).place((await readBody(c, placeOrderInput)).confirmation_id), 201))
   .get("/orders", async (c) => c.json({ orders: await commerceFor(c.env, c.get("user")).recentOrders() }))
   .get("/orders/:id", async (c) => c.json(await commerceFor(c.env, c.get("user")).order(c.req.param("id"))))
-  .post("/orders/:id/cancel", async (c) => c.json(await commerceFor(c.env, c.get("user")).cancel(c.req.param("id"))))
-  .get("/live", (c) => c.env.USER_HUB.getByName(c.get("user").id).fetch(c.req.raw));
+  .post("/orders/:id/cancel", async (c) => c.json(await commerceFor(c.env, c.get("user")).cancel(c.req.param("id"))));

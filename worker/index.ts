@@ -7,7 +7,7 @@ import { commerce } from "./commerce/routes.ts";
 import { TwiggyError } from "./errors.ts";
 import { genie } from "./genie/routes.ts";
 import type { App } from "./http.ts";
-import { requireBearer } from "./http.ts";
+import { requireBearer, requireUser } from "./http.ts";
 import { handleMcp } from "./mcp/server.ts";
 
 export { OrderSimulator } from "./live/order-simulator.ts";
@@ -20,6 +20,9 @@ app.get("/api/health", (c) => c.json({ ok: true }));
 // Browser-based MCP clients such as MCP Inspector need CORS. /mcp ignores cookies, so any origin is safe.
 app.use("/mcp", cors({ origin: "*", exposeHeaders: ["mcp-session-id", "www-authenticate"] }));
 app.all("/mcp", requireBearer, (c) => handleMcp(c.req.raw, c.env, c.get("user")));
+
+// Before secureHeaders, which fails on a Durable Object's response because its headers can't be changed.
+app.get("/api/live", requireUser, (c) => c.env.USER_HUB.getByName(c.get("user").id).fetch(c.req.raw));
 
 app.use("/api/*", secureHeaders());
 app.route("/api", auth);

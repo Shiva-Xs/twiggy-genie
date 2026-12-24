@@ -1,5 +1,5 @@
 import { env, runDurableObjectAlarm } from "cloudflare:test";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import type { Cart, Order } from "../shared/types.ts";
 import { addDish, http, placeOne, preview, userWith } from "./helpers.ts";
 
@@ -147,6 +147,22 @@ describe("lifecycle", () => {
     while (await tick(order_id));
     const order = await statusOf(t, order_id);
     expect(order.timeline.map((e) => e.status)).toEqual(["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]);
+  });
+
+  test("each step is pushed to the user's open tabs, and only theirs", async () => {
+    const [t, other] = [await userWith({ diet: "veg" }), await userWith({ diet: "veg" })];
+    const listen = async (token: string) => {
+      const response = await http("/api/live", { headers: { upgrade: "websocket", authorization: `Bearer ${token}` } });
+      const seen: string[] = [];
+      response.webSocket!.accept();
+      response.webSocket!.addEventListener("message", (e) => void seen.push((JSON.parse(e.data as string) as { status?: string }).status ?? "cart"));
+      return seen;
+    };
+    const [mine, theirs] = [await listen(t.token), await listen(other.token)];
+    const { order_id } = await placeOne(t);
+    await tick(order_id);
+    await vi.waitFor(() => expect(mine).toEqual(expect.arrayContaining(["cart", "PLACED", "ACCEPTED"])));
+    expect(theirs).toEqual([]);
   });
 
   test("cancel works until the kitchen starts, and the simulator leaves it cancelled", async () => {
