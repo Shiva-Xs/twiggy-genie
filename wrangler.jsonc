@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "twiggy-genie",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "assets": {
+    "not_found_handling": "single-page-application",
+    // The API and the MCP endpoint always reach the Worker. Everything else is the React app.
+    "run_worker_first": ["/api/*", "/mcp", "/.well-known/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "twiggy-genie", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_HUB", "class_name": "UserHub" },
+      { "name": "ORDER_SIMULATOR", "class_name": "OrderSimulator" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserHub", "OrderSimulator"] }],
+  // Per-IP limits. They protect the public token endpoint, sign-in and the LLM budget.
+  "ratelimits": [
+    { "name": "EVAL_TOKEN_LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "AUTH_LIMIT", "namespace_id": "4102", "simple": { "limit": 10, "period": 60 } },
+    { "name": "CHAT_LIMIT", "namespace_id": "4103", "simple": { "limit": 30, "period": 60 } }
+  ],
+  // Daily clean-up of expired tokens and test users, 02:30 IST.
+  "triggers": { "crons": ["0 21 * * *"] }
+}
