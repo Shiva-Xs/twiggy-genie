@@ -12,7 +12,7 @@ import {
   toRestaurant,
 } from "./catalogue.ts";
 import { etaMinutes } from "./eta.ts";
-import { assertAllowed, extraConfirmationReasons, profileNotes } from "./guardrails.ts";
+import { assertAllowed, extraConfirmationReasons, profileNotes, withExtraAllergens } from "./guardrails.ts";
 
 export const MAX_QUANTITY = 20;
 
@@ -79,7 +79,7 @@ export function assertCanOrderFrom(restaurant: Restaurant, profile: Profile) {
   }
 }
 
-export type AddToCart = { dish_id: string; quantity?: number; mode?: "add" | "set"; replace_cart?: boolean };
+export type AddToCart = { dish_id: string; quantity?: number; mode?: "add" | "set"; replace_cart?: boolean; exclude_allergens?: string[] };
 
 /**
  * mode "add" raises the quantity, "set" makes it exact, and "set" to 0 removes the dish.
@@ -94,7 +94,7 @@ export async function addToCart(db: D1Database, userId: string, profile: Profile
   }
   if (quantity < 1) throw new TwiggyError("BAD_REQUEST", 'Quantity must be at least 1. To remove a dish, use mode "set" with quantity 0.');
 
-  assertAllowed(dish, profile);
+  assertAllowed(dish, withExtraAllergens(profile, input.exclude_allergens));
   assertCanOrderFrom(restaurant, profile);
 
   const switching = cart !== null && cart.restaurant.id !== restaurant.id;

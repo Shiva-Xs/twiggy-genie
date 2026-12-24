@@ -14,7 +14,7 @@ import { TwiggyError } from "../errors.ts";
 import { type App, handleError, readBody, requireUser } from "../http.ts";
 import { pickModel } from "./llm.ts";
 import { instructions } from "./prompt.ts";
-import { connectTools } from "./tools.ts";
+import { allergensMentioned, connectTools } from "./tools.ts";
 
 const MAX_STEPS = 12;
 const HISTORY_FOR_MODEL = 12;
@@ -70,10 +70,11 @@ export const genie = (appFetch: (request: Request, env: Env, ctx: ExecutionConte
       await countTurn(env.DB, user.id);
 
       const message: GenieMessage = { id: generateId(), role: "user", parts: [{ type: "text", text }] };
-      const [history, cart, tools] = await Promise.all([
-        loadMessages(env.DB, user.id, HISTORY_FOR_MODEL),
+      const history = await loadMessages(env.DB, user.id, HISTORY_FOR_MODEL);
+      const callWorker = (request: Request) => appFetch(request, env, ctx as ExecutionContext);
+      const [cart, tools] = await Promise.all([
         viewCart(env.DB, user.id, user.profile),
-        connectTools(new URL(c.req.url).origin, c.get("token"), (request) => appFetch(request, env, ctx as ExecutionContext)),
+        connectTools(new URL(c.req.url).origin, c.get("token"), callWorker, allergensMentioned(history)),
       ]);
       const messages = [...history, message];
       await saveMessage(env.DB, user.id, message);

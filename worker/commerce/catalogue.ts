@@ -2,7 +2,7 @@ import { locate } from "../../shared/cities.ts";
 import type { Profile } from "../../shared/types.ts";
 import { TwiggyError } from "../errors.ts";
 import { distanceKm, etaMinutes } from "./eta.ts";
-import { type Block, blockFor } from "./guardrails.ts";
+import { type Block, blockFor, withExtraAllergens } from "./guardrails.ts";
 
 export type Restaurant = {
   id: string;
@@ -121,7 +121,7 @@ export async function searchRestaurants(db: D1Database, filters: SearchFilters, 
   const maxPrice = filters.max_price ?? profile.budget ?? undefined;
   const needles = words(filters.query ?? "");
   const cuisine = words(filters.cuisine ?? "").join(" ");
-  const avoid = { ...profile, allergens: [...profile.allergens, ...(filters.exclude_allergens ?? [])] };
+  const avoid = withExtraAllergens(profile, filters.exclude_allergens);
 
   const [restaurantRows, dishRows] = await db.batch([
     db.prepare(`SELECT ${RESTAURANT_COLUMNS} FROM restaurants WHERE city = ?`).bind(profile.city),

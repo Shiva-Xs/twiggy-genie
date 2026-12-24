@@ -40,6 +40,11 @@ export const addToCartInput = z.object({
     .boolean()
     .optional()
     .describe("Empty the cart first if it holds dishes from another restaurant. Only when the user wants to switch."),
+  exclude_allergens: z
+    .array(z.string().max(40))
+    .max(20)
+    .optional()
+    .describe("Allergies the user mentioned that are not saved in their profile. The dish is refused if it contains one."),
 });
 export const previewOrderInput = z.object({
   max_total: z

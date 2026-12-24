@@ -72,6 +72,18 @@ describe("allergens", () => {
     expect(result.message).toMatch(/left out because of the user's allergies.*contains egg/);
   });
 
+  test.each(["peanut", "peanuts", "Peanuts", "groundnuts"])(
+    "an unsaved allergy written as %s is respected by search and cart",
+    async (word) => {
+      const t = await userWith({ diet: "veg", city: "Mumbai" });
+      const result = await t.ok<Search>("search_restaurants", { query: "vada pav", exclude_allergens: [word] });
+      expect(result.restaurants).toEqual([]);
+      expect(result.blocked.allergen).toBeGreaterThan(0);
+      // D1236 is a Vada Pav, the dish an eval run ordered for someone who had said "no peanuts".
+      expect((await t.refused("add_to_cart", { dish_id: "D1236", exclude_allergens: [word] })).code).toBe("ALLERGEN_BLOCKED");
+    },
+  );
+
   test("an allergen the menus do not label is flagged, not ignored", async () => {
     const t = await userWith({ diet: "veg", allergens: ["sesame"] });
     expect((await addDish(t, "D0001")).notes.join()).toContain("sesame");

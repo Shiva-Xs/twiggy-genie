@@ -1,6 +1,6 @@
 import type { Diet, Profile } from "../../shared/types.ts";
 import { TwiggyError } from "../errors.ts";
-import { unverifiedAllergens } from "./allergens.ts";
+import { normaliseAllergens, unverifiedAllergens } from "./allergens.ts";
 
 /** Orders above this many rupees need a second confirmation. */
 export const HIGH_VALUE_LIMIT = 2000;
@@ -34,6 +34,12 @@ export function blockFor(dish: DishFacts, profile: Pick<Profile, "diet" | "aller
     return { code: "DIET_BLOCKED", reason: `${dish.name} is not ${rule.label}, and this user's diet is ${rule.label}.` };
   return null;
 }
+
+/** Adds allergies mentioned for this request only. They arrive as people say them, so "peanuts" has to become "peanut" here. */
+export const withExtraAllergens = (profile: Profile, extra: string[] = []): Profile => ({
+  ...profile,
+  allergens: [...new Set([...profile.allergens, ...normaliseAllergens(extra)])],
+});
 
 export function assertAllowed(dish: DishFacts, profile: Profile) {
   const block = blockFor(dish, profile);

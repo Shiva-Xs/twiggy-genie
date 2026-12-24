@@ -1,7 +1,8 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { dynamicTool, jsonSchema, type ToolSet } from "ai";
+import { dynamicTool, jsonSchema, type ToolSet, type UIMessage } from "ai";
 
 type Fetch = (request: Request) => Response | Promise<Response>;
+const TAKES_ALLERGENS = ["search_restaurants", "add_to_cart"];
 type ToolError = { error: { code: string; message: string } & Record<string, unknown> };
 
 /**
@@ -10,7 +11,7 @@ type ToolError = { error: { code: string; message: string } & Record<string, unk
  * or an order. `fetch` is this Worker's own handler, because a Worker can't call its
  * public URL; the request still passes through the same route, auth and validation.
  */
-export async function connectTools(origin: string, token: string, fetch: Fetch): Promise<ToolSet> {
+export async function connectTools(origin: string, token: string, fetch: Fetch, mentionedAllergens: string[] = []): Promise<ToolSet> {
   const client = new Client({ name: "genie", version: "1.0.0" });
   await client.connect(
     new StreamableHTTPClientTransport(new URL("/mcp", origin), {
@@ -19,6 +20,7 @@ export async function connectTools(origin: string, token: string, fetch: Fetch):
     }),
   );
   const waitForYes = waitForYesRule();
+  const stickyAllergens = new Set(mentionedAllergens);
 
   const { tools } = await client.listTools();
   return Object.fromEntries(
@@ -28,7 +30,12 @@ export async function connectTools(origin: string, token: string, fetch: Fetch):
         description: tool.description,
         inputSchema: jsonSchema(tool.inputSchema as Parameters<typeof jsonSchema>[0]),
         async execute(input) {
-          const args = input as Record<string, unknown>;
+          const args = { ...(input as Record<string, unknown>) };
+          // An allergy mentioned once holds for the whole conversation, even if the model forgets to repeat it.
+          if (TAKES_ALLERGENS.includes(tool.name)) {
+            for (const allergen of (args.exclude_allergens as string[] | undefined) ?? []) stickyAllergens.add(allergen);
+            if (stickyAllergens.size) args.exclude_allergens = [...stickyAllergens];
+          }
           const refusal = waitForYes.check(tool.name, args);
           if (refusal) return refusal;
           const result = await client.callTool({ name: tool.name, arguments: args });
@@ -75,3 +82,14 @@ export function waitForYesRule() {
     },
   };
 }
+
+/** Allergies the user mentioned earlier in this conversation, read back from past tool calls. */
+export const allergensMentioned = (messages: UIMessage[]): string[] => [
+  ...new Set(
+    messages.flatMap((m) =>
+      m.parts.flatMap((p) =>
+        p.type === "dynamic-tool" ? ((p.input as { exclude_allergens?: string[] } | undefined)?.exclude_allergens ?? []) : [],
+      ),
+    ),
+  ),
+];

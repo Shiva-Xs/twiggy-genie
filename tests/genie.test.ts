@@ -1,14 +1,15 @@
 import { exports } from "cloudflare:workers";
+import type { UIMessage } from "ai";
 import { expect, test } from "vitest";
 import type { Cart, Order } from "../shared/types.ts";
 import type { User } from "../worker/auth/users.ts";
 import { instructions } from "../worker/genie/prompt.ts";
-import { connectTools } from "../worker/genie/tools.ts";
+import { allergensMentioned, connectTools } from "../worker/genie/tools.ts";
 import { evalToken, http, post } from "./helpers.ts";
 
 /** What the model can do while answering one user message. */
-async function turn(token: string) {
-  const tools = await connectTools("https://twiggy.test", token, (request) => exports.default.fetch(request));
+async function turn(token: string, mentioned: string[] = []) {
+  const tools = await connectTools("https://twiggy.test", token, (request) => exports.default.fetch(request), mentioned);
   return {
     names: Object.keys(tools),
     call: (name: string, args: object) =>
@@ -56,6 +57,32 @@ test("a large order waits for two separate yeses", async () => {
   expect(await firstYes.call("place_order", second)).toMatchObject({ error: { code: "WAIT_FOR_YES" } });
 
   expect(await (await turn(token)).call("place_order", second)).toMatchObject({ status: "PLACED", total: 2058 });
+});
+
+test("an allergy mentioned once holds for the rest of the conversation, even if the model forgets it", async () => {
+  const token = await evalToken({ diet: "veg", city: "Mumbai" });
+  const refused = { error: { code: "ALLERGEN_BLOCKED" } };
+  const first = await turn(token);
+  await first.call("search_restaurants", { query: "vada pav", exclude_allergens: ["peanuts"] });
+  expect(await first.call("add_to_cart", { dish_id: "D1236" })).toMatchObject(refused);
+
+  const past = [
+    {
+      id: "1",
+      role: "assistant",
+      parts: [
+        {
+          type: "dynamic-tool",
+          toolName: "search_restaurants",
+          toolCallId: "1",
+          state: "input-available",
+          input: { exclude_allergens: ["peanuts"] },
+        },
+      ],
+    },
+  ] as UIMessage[];
+  expect(allergensMentioned(past)).toEqual(["peanuts"]);
+  expect(await (await turn(token, allergensMentioned(past))).call("add_to_cart", { dish_id: "D1236" })).toMatchObject(refused);
 });
 
 test("the prompt carries the cart, so 'make it two' with an empty cart is visibly ambiguous", () => {
