@@ -6,7 +6,7 @@ import { blockFor, extraConfirmationReasons } from "../worker/commerce/guardrail
 import { addDish, preview, userWith } from "./helpers.ts";
 
 type Dish = { id: string; name: string; veg_type: string; jain_friendly: boolean; allergens: string[]; price: number };
-type Search = { restaurants: { id: string; dishes: Dish[] }[]; blocked: { allergen: number; diet: number } };
+type Search = { restaurants: { id: string; dishes: Dish[] }[]; blocked: { allergen: number; diet: number }; message: string | null };
 
 /** First dish that matches a SQL condition, in any city: diet and allergy checks come before delivery checks. */
 async function dishWhere(condition: string) {
@@ -69,6 +69,7 @@ describe("allergens", () => {
     const result = await t.ok<Search>("search_restaurants", { query: "egg fried rice" });
     expect(result.restaurants).toEqual([]);
     expect(result.blocked.allergen).toBeGreaterThan(0);
+    expect(result.message).toMatch(/left out because of the user's allergies.*contains egg/);
   });
 
   test("an allergen the menus do not label is flagged, not ignored", async () => {

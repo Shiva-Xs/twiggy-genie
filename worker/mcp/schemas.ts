@@ -46,7 +46,9 @@ export const previewOrderInput = z.object({
     .number()
     .positive()
     .optional()
-    .describe("The most the user said they want to spend on this order. If the total is higher, no confirmation id is issued."),
+    .describe(
+      'A limit the user stated for this order, such as "under 300". If the total is higher, no confirmation id is issued. Do not send the saved budget here: going over it only needs a second confirmation.',
+    ),
 });
 export const placeOrderInput = z.object({
   confirmation_id: z.string().describe("From preview_order, after the user has seen the preview and said yes"),
@@ -92,6 +94,7 @@ export const searchOutput = z.object({
     .object({ allergen: z.number(), diet: z.number(), examples: z.array(z.string()) })
     .describe("Dishes that matched but were held back because of the user's allergies or diet"),
   closed_restaurants_skipped: z.number(),
+  message: z.string().nullable().describe("When nothing was found, the reason to give the user"),
 });
 export const menuOutput = z.object({ restaurant, dishes: z.array(dish) });
 export const cartOutput = z.object({

@@ -79,6 +79,7 @@ erDiagram
 | Above ₹2,000 or over budget | `extraConfirmationReasons` in `guardrails.ts` | preview, place |
 | Limit the user typed ("under 300") | `max_total` in `previewOrder` | preview |
 | Injected restaurant text | `RESTAURANT_COLUMNS` in `worker/commerce/catalogue.ts` leaves `description` out | every read |
+| Every search result | `searchRestaurants` returns only allowed dishes, and counts the rest in `blocked` | search |
 | Wait for a yes | `waitForYesRule` in `worker/genie/tools.ts` | Genie only |
 
 The prompt decides how Genie talks and when it asks. None of the rules above depends on it.
@@ -95,5 +96,16 @@ The prompt decides how Genie talks and when it asks. None of the rules above dep
 8. **No geocoder.** A user picks an area and distance is measured from its centre. Eval users have only a city, so they get the city centre. ETA is the slowest dish plus 3 minutes per straight-line km.
 9. **`/api/eval/token` is public.** It is limited to 60 a minute per IP, its users expire after 7 days, and a daily job deletes them.
 10. **Descriptions are withheld, not filtered.** A filter has to recognise every injection. Not sending the text needs no recognition, and it holds nothing the cuisine field doesn't.
-11. **Cloudflare, one Worker.** No servers to keep alive until 31 January, and Durable Object alarms make the order simulator without a queue. Cost: D1 is SQLite with one writer, fine here and not at a real Twiggy's scale.
+11. **Cloudflare, one Worker.** No servers to keep alive until 31 January, and Durable Object alarms make the order simulator without a queue. Cost: D1 is SQLite with one writer, fine here and not at a real Twiggy's scale. The Worker is pinned beside the database in Singapore, because one request makes several trips to it.
 12. **Search filters in TypeScript, not SQL.** A city is 20 restaurants and 500 dishes, so one query loads them and the same `blockFor` runs everywhere. With 100 times the menu this would move into SQL.
+13. **Genie calls `/mcp` in-process.** A Worker can't fetch its own public URL, so Genie's MCP client is given the Worker's own request handler. The request still goes through the same route, token check and validation as one from outside.
+14. **Two models.** Gemini 3.5 Flash-Lite answers first. If a request to it fails, that same step goes to GLM-4.7-Flash on Workers AI, which needs no key. Genie stays up when a free quota runs out, but slower.
+15. **An empty search explains itself.** The first eval run showed Genie swapping dishes silently, so `search_restaurants` now returns the reason as a sentence. Every MCP client gets it, not only Genie.
+16. **Vercel AI SDK for the agent loop, no agent framework.** It streams, runs tool calls and retries. Everything specific to Genie is four short files in `worker/genie/`.
+
+## Known weaknesses
+
+- The server can't prove that a person using an outside assistant said yes. It can only prove what was previewed and that nothing changed.
+- Allergen labels come from the dataset. If a label is wrong, the check is wrong.
+- Password hashing is at the platform's ceiling of 100,000 PBKDF2 rounds, below the 600,000 OWASP suggests. Sign-in is limited to 10 tries a minute per IP.
+- The Workers Free plan allows 10 ms of CPU per request. Warm requests are near that and cold ones go over. No request was rejected in a test of 270, but a busy real service would need the paid plan.

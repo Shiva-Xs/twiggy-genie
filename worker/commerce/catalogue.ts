@@ -176,7 +176,19 @@ export async function searchRestaurants(db: D1Database, filters: SearchFilters, 
     restaurants: found.slice(0, filters.limit ?? 5),
     blocked,
     closed_restaurants_skipped: closed,
+    message: found.length ? null : explainNothing(profile.city, blocked, closed),
   };
+}
+
+/** Why a search came back empty, as a sentence. A model reports a reason it is handed far more reliably than one it has to work out. */
+function explainNothing(city: string, blocked: { allergen: number; diet: number; examples: string[] }, closed: number) {
+  const held = blocked.allergen + blocked.diet;
+  if (held) {
+    const why = [blocked.allergen && "allergies", blocked.diet && "diet"].filter(Boolean).join(" and ");
+    return `All ${held} matching dishes in ${city} were left out because of the user's ${why}. ${blocked.examples[0]} Tell the user this before offering anything else.`;
+  }
+  if (closed) return `The only matches in ${city} are at restaurants that are closed now. Tell the user this.`;
+  return `Nothing in ${city} matches this search. Tell the user if you offer something else instead.`;
 }
 
 function dishOrder(sortBy: SearchFilters["sort_by"]) {
