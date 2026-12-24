@@ -4,7 +4,9 @@
   --leaf-dark: oklch(0.39 0.095 148);
   --leaf-rib: oklch(0.6 0.11 140);
   --leaf-ink: oklch(0.97 0.02 140);
-  --page: oklch(1 0 0);
+  --page: oklch(0.997 0.003 140);
+  --off: oklch(0.93 0.008 150);
+  --mask: oklch(0 0 0);
   --bill: oklch(0.995 0.004 105);
   --ink: oklch(0.24 0.02 150);
   --ink-soft: oklch(0.47 0.02 150);
@@ -142,7 +144,10 @@ button,
 }
 button:disabled {
   cursor: default;
-  opacity: 0.55;
+  color: var(--ink-soft);
+}
+.primary:disabled {
+  background: var(--off);
 }
 .quiet {
   min-height: 2.75rem;
@@ -224,8 +229,8 @@ select {
   /* Torn along the bottom, off the pad. */
   --tooth: 9px;
   mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
-    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 0.5px) no-repeat;
+    conic-gradient(from -45deg at bottom, transparent, var(--mask) 1deg 89deg, transparent 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    linear-gradient(var(--mask) 0 0) top / 100% calc(100% - var(--tooth) + 0.5px) no-repeat;
 }
 .bill h2 {
   padding-right: 6rem;
@@ -686,6 +691,10 @@ legend {
   gap: 0.75rem;
   align-items: end;
 }
+.address {
+  display: block;
+  margin-top: 0.35rem;
+}
 .fresh {
   display: grid;
   gap: 0.75rem;
@@ -712,8 +721,9 @@ legend {
   align-items: start;
   margin-top: 1.5rem;
 }
-.leafy .bill {
-  background: var(--tint);
+.orders {
+  flex: 1;
+  border-left: 0;
 }
 
 @media (max-width: 60rem) {

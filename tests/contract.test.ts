@@ -33,7 +33,12 @@ test("older MCP clients can still connect with initialize", async () => {
   const { token } = await userWith({ diet: "veg" });
   const response = await post(
     "/mcp",
-    { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "old", version: "1" } } },
+    {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "old", version: "1" } },
+    },
     { authorization: `Bearer ${token}`, accept: "application/json, text/event-stream" },
   );
   expect(response.status).toBe(200);

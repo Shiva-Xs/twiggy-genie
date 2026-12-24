@@ -11,9 +11,23 @@ export type TokenKind = keyof typeof TOKEN_DAYS;
 
 export type User = { id: string; kind: "member" | "eval"; email: string | null; profile: Profile };
 
-const DIET_ALIASES: Record<string, Diet> = { vegetarian: "veg", eggitarian: "eggetarian", egg: "eggetarian", "non-veg": "nonveg", non_veg: "nonveg", "non-vegetarian": "nonveg" };
+const DIET_ALIASES: Record<string, Diet> = {
+  vegetarian: "veg",
+  eggitarian: "eggetarian",
+  egg: "eggetarian",
+  "non-veg": "nonveg",
+  non_veg: "nonveg",
+  "non-vegetarian": "nonveg",
+};
 
-export type ProfileInput = { diet: string; allergens?: string[]; budget?: number | null; city?: string; area?: string; address_line?: string };
+export type ProfileInput = {
+  diet: string;
+  allergens?: string[];
+  budget?: number | null;
+  city?: string;
+  area?: string;
+  address_line?: string;
+};
 
 /** Turns loose input into a profile the guardrails can trust, or refuses it. */
 export function parseProfile(input: ProfileInput): Profile {
@@ -36,7 +50,11 @@ export function parseProfile(input: ProfileInput): Profile {
 
 export const profileValues = (p: Profile) => [p.diet, JSON.stringify(p.allergens), p.budget, p.city, p.area, p.address_line];
 
-async function insertUser(db: D1Database, user: { kind: User["kind"]; email?: string; passwordHash?: string; expiresAt?: number }, profile: Profile) {
+async function insertUser(
+  db: D1Database,
+  user: { kind: User["kind"]; email?: string; passwordHash?: string; expiresAt?: number },
+  profile: Profile,
+) {
   const id = `usr_${randomToken(12)}`;
   await db.batch([
     db
@@ -75,7 +93,10 @@ export async function issueToken(db: D1Database, userId: string, kind: TokenKind
 }
 
 export async function revokeToken(db: D1Database, token: string) {
-  await db.prepare("DELETE FROM tokens WHERE hash = ?").bind(await sha256(token)).run();
+  await db
+    .prepare("DELETE FROM tokens WHERE hash = ?")
+    .bind(await sha256(token))
+    .run();
 }
 
 /** Token to user. Every request, on the web, over MCP or from Genie, is identified here and nowhere else. */

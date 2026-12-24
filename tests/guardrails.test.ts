@@ -48,7 +48,10 @@ describe("allergens", () => {
     [["tree nuts"], ["tree_nut"]],
     [["Nuts"], ["peanut", "tree_nut"]],
     [["milk", "Dairy"], ["dairy"]],
-    [["prawns", "eggs"], ["shellfish", "egg"]],
+    [
+      ["prawns", "eggs"],
+      ["shellfish", "egg"],
+    ],
     [["sesame"], ["sesame"]],
     [[" ", "none"], []],
   ])("%j means %j", (input, expected) => {

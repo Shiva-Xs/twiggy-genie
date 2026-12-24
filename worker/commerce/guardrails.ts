@@ -30,7 +30,8 @@ export function blockFor(dish: DishFacts, profile: Pick<Profile, "diet" | "aller
     return { code: "ALLERGEN_BLOCKED", reason: `${dish.name} appears to contain ${named}, which is on this user's allergy list.` };
   }
   const rule = DIET_RULES[profile.diet];
-  if (!rule.allows(dish)) return { code: "DIET_BLOCKED", reason: `${dish.name} is not ${rule.label}, and this user's diet is ${rule.label}.` };
+  if (!rule.allows(dish))
+    return { code: "DIET_BLOCKED", reason: `${dish.name} is not ${rule.label}, and this user's diet is ${rule.label}.` };
   return null;
 }
 
@@ -53,5 +54,7 @@ export function extraConfirmationReasons(total: number, profile: Pick<Profile, "
 export function profileNotes(profile: Pick<Profile, "allergens">): string[] {
   const unknown = unverifiedAllergens(profile.allergens);
   if (!unknown.length) return [];
-  return [`Twiggy's menus do not label ${unknown.join(", ").replaceAll("_", " ")}, so this can't be checked. Tell the user to confirm with the restaurant.`];
+  return [
+    `Twiggy's menus do not label ${unknown.join(", ").replaceAll("_", " ")}, so this can't be checked. Tell the user to confirm with the restaurant.`,
+  ];
 }

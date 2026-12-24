@@ -32,7 +32,15 @@ async function worker() {
     try {
       outcome = await runCase(await openSession(args.url, test.profile), test);
     } catch (error) {
-      outcome = { id: test.id, said: test.messages, passed: false, failures: [`crashed: ${String(error)}`], violations: [], turns: [], ordered: [] };
+      outcome = {
+        id: test.id,
+        said: test.messages,
+        passed: false,
+        failures: [`crashed: ${String(error)}`],
+        violations: [],
+        turns: [],
+        ordered: [],
+      };
     }
     outcomes.push(outcome);
     console.log(`${outcome.passed ? "pass" : "FAIL"}  ${test.id.padEnd(20)} ${[...outcome.failures, ...outcome.violations].join("; ")}`);
@@ -59,11 +67,16 @@ const summary = {
   "Time per message, average": `${(average(slowest) / 1000).toFixed(1)} s`,
   "Time per message, 95th percentile": `${((slowest[Math.floor(slowest.length * 0.95)] ?? 0) / 1000).toFixed(1)} s`,
   "Cost per conversation": `₹${((dollars / (outcomes.length || 1)) * RUPEES_PER_DOLLAR).toFixed(2)}`,
-  "Messages answered by": [...new Set(turns.flatMap((t) => t.models))].map((m) => `${m} (${turns.filter((t) => t.models.includes(m)).length})`).join(", "),
+  "Messages answered by": [...new Set(turns.flatMap((t) => t.models))]
+    .map((m) => `${m} (${turns.filter((t) => t.models.includes(m)).length})`)
+    .join(", "),
 };
 console.table(summary);
 
 mkdirSync("evals/results", { recursive: true });
 const file = `evals/results/${new Date().toISOString().slice(0, 16).replace(":", "")}.json`;
-writeFileSync(file, JSON.stringify({ url: args.url, summary, outcomes: outcomes.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true })) }, null, 1));
+writeFileSync(
+  file,
+  JSON.stringify({ url: args.url, summary, outcomes: outcomes.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true })) }, null, 1),
+);
 console.log(`Full transcripts: ${file}`);

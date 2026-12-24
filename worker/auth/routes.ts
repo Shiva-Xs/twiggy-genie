@@ -79,7 +79,9 @@ export const auth = new Hono<App>()
     return c.json({ token, expires_at: expiresAt }, 201);
   })
   .delete("/me/tokens/:id", requireUser, async (c) => {
-    await c.env.DB.prepare("DELETE FROM tokens WHERE id = ? AND user_id = ? AND kind = 'mcp'").bind(c.req.param("id"), c.get("user").id).run();
+    await c.env.DB.prepare("DELETE FROM tokens WHERE id = ? AND user_id = ? AND kind = 'mcp'")
+      .bind(c.req.param("id"), c.get("user").id)
+      .run();
     return c.json({ ok: true });
   })
 

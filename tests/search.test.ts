@@ -4,7 +4,16 @@ import { mealAt } from "../worker/commerce/suggestions.ts";
 import { distanceKm, etaMinutes } from "../worker/commerce/eta.ts";
 import { http, userWith } from "./helpers.ts";
 
-type Result = { restaurants: { id: string; cuisine: string; rating: number; is_open: boolean; dishes: { name: string; price: number; spice_level: number; eta_minutes: number; veg_type: string }[] }[]; closed_restaurants_skipped: number };
+type Result = {
+  restaurants: {
+    id: string;
+    cuisine: string;
+    rating: number;
+    is_open: boolean;
+    dishes: { name: string; price: number; spice_level: number; eta_minutes: number; veg_type: string }[];
+  }[];
+  closed_restaurants_skipped: number;
+};
 
 test("ETA is prep time plus three minutes a kilometre", () => {
   const centre = { lat: 12.9716, lng: 77.5946 };
@@ -47,7 +56,9 @@ test("cuisine, name and closed restaurants", async () => {
 
 test("the REST API gives the same answer as the MCP tool", async () => {
   const t = await userWith({ diet: "veg" });
-  const response = await http("/api/restaurants?cuisine=Chinese&max_price=300&sort_by=price", { headers: { authorization: `Bearer ${t.token}` } });
+  const response = await http("/api/restaurants?cuisine=Chinese&max_price=300&sort_by=price", {
+    headers: { authorization: `Bearer ${t.token}` },
+  });
   expect(await response.json()).toEqual(await t.ok("search_restaurants", { cuisine: "Chinese", max_price: 300, sort_by: "price" }));
 });
 

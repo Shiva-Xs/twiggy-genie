@@ -19,7 +19,14 @@ const ALLERGENS = [
   ["shellfish", "Shellfish"],
 ] as const;
 
-export const emptyProfile: ProfileForm = { diet: "veg", allergens: [], budget: null, city: "Bengaluru", area: CITY_CENTRE, address_line: "" };
+export const emptyProfile: ProfileForm = {
+  diet: "veg",
+  allergens: [],
+  budget: null,
+  city: "Bengaluru",
+  area: CITY_CENTRE,
+  address_line: "",
+};
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -79,7 +86,12 @@ export function ProfileFields({ value, onChange }: { value: ProfileForm; onChang
         </Field>
       </div>
       <Field label="House and street">
-        <input value={value.address_line} maxLength={120} autoComplete="street-address" onChange={(e) => set({ address_line: e.target.value })} />
+        <input
+          value={value.address_line}
+          maxLength={120}
+          autoComplete="street-address"
+          onChange={(e) => set({ address_line: e.target.value })}
+        />
       </Field>
       <Field label="Usual budget for an order, in rupees">
         <input
@@ -95,7 +107,15 @@ export function ProfileFields({ value, onChange }: { value: ProfileForm; onChang
   );
 }
 
-export function ProfileScreen({ profile, email, onSaved }: { profile: Profile; email: string | null; onSaved: (profile: Profile) => void }) {
+export function ProfileScreen({
+  profile,
+  email,
+  onSaved,
+}: {
+  profile: Profile;
+  email: string | null;
+  onSaved: (profile: Profile) => void;
+}) {
   const [form, setForm] = useState<ProfileForm>(profile);
   const [message, setMessage] = useState("");
   const save = async (e: FormEvent) => {
@@ -134,7 +154,11 @@ function Connect() {
   const [fresh, setFresh] = useState("");
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  const load = () => api.tokens().then((r) => setTokens(r.tokens), (e: Error) => setError(e.message));
+  const load = () =>
+    api.tokens().then(
+      (r) => setTokens(r.tokens),
+      (e: Error) => setError(e.message),
+    );
   useEffect(() => void load(), []);
 
   const create = async (e: FormEvent) => {
@@ -154,7 +178,8 @@ function Connect() {
     <section className="stack">
       <h1>Order from Claude</h1>
       <p>
-        Any assistant that speaks MCP can use Twiggy as you, with the same diet and allergy checks. The address is <code>{url}</code>.
+        Any assistant that speaks MCP can use Twiggy as you, with the same diet and allergy checks. The address:
+        <code className="address">{url}</code>
       </p>
       <form className="inline" onSubmit={(e) => void create(e)}>
         <Field label="Name this connection">

@@ -64,7 +64,11 @@ export async function previewOrder(db: D1Database, userId: string, profile: Prof
   assertOrderable(cart, profile);
   const total = cartTotal(cart);
   if (maxTotal !== undefined && total > maxTotal) {
-    throw new TwiggyError("OVER_MAX_TOTAL", `The total is ₹${total}, over the ₹${maxTotal} limit the user gave. No confirmation id was issued.`, { total });
+    throw new TwiggyError(
+      "OVER_MAX_TOTAL",
+      `The total is ₹${total}, over the ₹${maxTotal} limit the user gave. No confirmation id was issued.`,
+      { total },
+    );
   }
   const snapshot: Snapshot = {
     restaurant_id: cart.restaurant.id,
@@ -99,13 +103,22 @@ export async function placeOrder(db: D1Database, userId: string, profile: Profil
     loadCart(db, userId),
   ]);
   // Someone else's id looks exactly like one that does not exist.
-  if (!row) throw new TwiggyError("INVALID_CONFIRMATION", "That confirmation id is not valid. Call preview_order, show the user the result, then use the id it returns.");
-  if (row.used_at !== null) throw new TwiggyError("CONFIRMATION_USED", "That confirmation id was already used. Call preview_order again for a new order.");
-  if (row.expires_at <= Date.now()) throw new TwiggyError("CONFIRMATION_EXPIRED", "That confirmation id has expired. Call preview_order again.");
+  if (!row)
+    throw new TwiggyError(
+      "INVALID_CONFIRMATION",
+      "That confirmation id is not valid. Call preview_order, show the user the result, then use the id it returns.",
+    );
+  if (row.used_at !== null)
+    throw new TwiggyError("CONFIRMATION_USED", "That confirmation id was already used. Call preview_order again for a new order.");
+  if (row.expires_at <= Date.now())
+    throw new TwiggyError("CONFIRMATION_EXPIRED", "That confirmation id has expired. Call preview_order again.");
 
   assertOrderable(cart, profile);
   if (fingerprintOf(cart, profile) !== row.fingerprint) {
-    throw new TwiggyError("CART_CHANGED", "The cart, a price or the address changed after the preview. Call preview_order again and show the user the new total.");
+    throw new TwiggyError(
+      "CART_CHANGED",
+      "The cart, a price or the address changed after the preview. Call preview_order again and show the user the new total.",
+    );
   }
 
   const snapshot = JSON.parse(row.snapshot) as Snapshot;

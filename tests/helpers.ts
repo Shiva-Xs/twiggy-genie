@@ -34,7 +34,9 @@ export async function connect(token: string) {
   const refused = async (name: string, args: Record<string, unknown> = {}) => {
     const result = await client.callTool({ name, arguments: args });
     if (!result.isError) throw new Error(`${name} should have been refused: ${JSON.stringify(result.structuredContent)}`);
-    const { error } = JSON.parse((result.content as { text: string }[])[0]!.text) as { error: { code: string; message: string } & Record<string, unknown> };
+    const { error } = JSON.parse((result.content as { text: string }[])[0]!.text) as {
+      error: { code: string; message: string } & Record<string, unknown>;
+    };
     return error;
   };
   return { client, ok, refused };

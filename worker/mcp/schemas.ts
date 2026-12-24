@@ -6,14 +6,22 @@ import { ORDER_STATUSES } from "../../shared/types.ts";
 // Inputs. The descriptions are what a model reads to decide how to call each tool.
 export const searchInput = z.object({
   query: z.string().max(80).optional().describe('Dish or restaurant name, e.g. "chicken biryani" or "Spice House". Leave out to browse.'),
-  cuisine: z.string().max(40).optional().describe("One of: South Indian, North Indian, Chinese, Biryani, Street Food, Healthy, Desserts, Seafood"),
+  cuisine: z
+    .string()
+    .max(40)
+    .optional()
+    .describe("One of: South Indian, North Indian, Chinese, Biryani, Street Food, Healthy, Desserts, Seafood"),
   veg_only: z.boolean().optional().describe("Vegetarian dishes only. The user's own diet is always applied."),
   max_price: z.number().positive().optional().describe("Highest price of one dish in rupees. Defaults to the user's saved budget."),
   min_rating: z.number().min(0).max(5).optional().describe("Lowest restaurant rating"),
   max_eta_minutes: z.number().positive().optional().describe("Must arrive within this many minutes"),
   min_spice: z.number().int().min(0).max(5).optional().describe("0 is none, 5 is hottest. Spicy means 3 or more."),
   max_spice: z.number().int().min(0).max(5).optional().describe("Mild or light means 1 or less."),
-  exclude_allergens: z.array(z.string().max(40)).max(20).optional().describe("Extra allergens to avoid for this search. The user's saved allergens are always excluded."),
+  exclude_allergens: z
+    .array(z.string().max(40))
+    .max(20)
+    .optional()
+    .describe("Extra allergens to avoid for this search. The user's saved allergens are always excluded."),
   include_closed: z.boolean().optional().describe("Also list closed restaurants. They can't take orders."),
   sort_by: z.enum(["rating", "price", "eta"]).optional(),
   limit: z.number().int().min(1).max(20).optional().describe("Number of restaurants, default 5"),
@@ -25,11 +33,20 @@ export const addToCartInput = z.object({
   mode: z
     .enum(["add", "set"])
     .optional()
-    .describe('"add" (default) adds to the quantity already in the cart. "set" makes the quantity exactly this number; 0 removes the dish.'),
-  replace_cart: z.boolean().optional().describe("Empty the cart first if it holds dishes from another restaurant. Only when the user wants to switch."),
+    .describe(
+      '"add" (default) adds to the quantity already in the cart. "set" makes the quantity exactly this number; 0 removes the dish.',
+    ),
+  replace_cart: z
+    .boolean()
+    .optional()
+    .describe("Empty the cart first if it holds dishes from another restaurant. Only when the user wants to switch."),
 });
 export const previewOrderInput = z.object({
-  max_total: z.number().positive().optional().describe("The most the user said they want to spend on this order. If the total is higher, no confirmation id is issued."),
+  max_total: z
+    .number()
+    .positive()
+    .optional()
+    .describe("The most the user said they want to spend on this order. If the total is higher, no confirmation id is issued."),
 });
 export const placeOrderInput = z.object({
   confirmation_id: z.string().describe("From preview_order, after the user has seen the preview and said yes"),
@@ -79,7 +96,9 @@ export const searchOutput = z.object({
 export const menuOutput = z.object({ restaurant, dishes: z.array(dish) });
 export const cartOutput = z.object({
   restaurant: z.object({ id: z.string(), name: z.string(), is_open: z.boolean() }).nullable(),
-  items: z.array(z.object({ dish_id: z.string(), name: z.string(), veg_type: vegType, price: z.number(), quantity: z.number(), line_total: z.number() })),
+  items: z.array(
+    z.object({ dish_id: z.string(), name: z.string(), veg_type: vegType, price: z.number(), quantity: z.number(), line_total: z.number() }),
+  ),
   total: z.number(),
   eta_minutes: z.number().nullable(),
   notes: z.array(z.string()),

@@ -8,7 +8,10 @@ describe("confirmation id", () => {
     const t = await userWith({ diet: "veg" });
     await addDish(t, "D0001");
     expect((await t.refused("place_order", { confirmation_id: "cnf_guess" })).code).toBe("INVALID_CONFIRMATION");
-    const missing = await t.client.callTool({ name: "place_order", arguments: {} }).then((r) => r.isError, () => true);
+    const missing = await t.client.callTool({ name: "place_order", arguments: {} }).then(
+      (r) => r.isError,
+      () => true,
+    );
     expect(missing).toBe(true);
     expect((await t.ok<{ orders: Order[] }>("track_order")).orders).toEqual([]);
   });
@@ -35,7 +38,9 @@ describe("confirmation id", () => {
     const t = await userWith({ diet: "veg" });
     await addDish(t, "D0001");
     const { confirmation_id } = await preview(t);
-    await env.DB.prepare("UPDATE confirmations SET expires_at = ?").bind(Date.now() - 1).run();
+    await env.DB.prepare("UPDATE confirmations SET expires_at = ?")
+      .bind(Date.now() - 1)
+      .run();
     expect((await t.refused("place_order", { confirmation_id })).code).toBe("CONFIRMATION_EXPIRED");
   });
 
@@ -100,7 +105,9 @@ describe("cart", () => {
   test("add, make it two, remove", async () => {
     const t = await userWith({ diet: "veg" });
     await addDish(t, "D0001");
-    expect((await t.ok<Cart>("add_to_cart", { dish_id: "D0001", mode: "set", quantity: 2 })).items).toMatchObject([{ quantity: 2, line_total: 686 }]);
+    expect((await t.ok<Cart>("add_to_cart", { dish_id: "D0001", mode: "set", quantity: 2 })).items).toMatchObject([
+      { quantity: 2, line_total: 686 },
+    ]);
     expect((await t.ok<Cart>("add_to_cart", { dish_id: "D0001", mode: "set", quantity: 0 })).items).toEqual([]);
     expect((await t.refused("preview_order")).code).toBe("CART_EMPTY");
   });
@@ -155,7 +162,10 @@ describe("lifecycle", () => {
       const response = await http("/api/live", { headers: { upgrade: "websocket", authorization: `Bearer ${token}` } });
       const seen: string[] = [];
       response.webSocket!.accept();
-      response.webSocket!.addEventListener("message", (e) => void seen.push((JSON.parse(e.data as string) as { status?: string }).status ?? "cart"));
+      response.webSocket!.addEventListener(
+        "message",
+        (e) => void seen.push((JSON.parse(e.data as string) as { status?: string }).status ?? "cart"),
+      );
       return seen;
     };
     const [mine, theirs] = [await listen(t.token), await listen(other.token)];

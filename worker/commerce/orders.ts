@@ -26,9 +26,15 @@ type OrderRow = {
 async function loadOrders(db: D1Database, which: string, ...params: (string | number)[]): Promise<Order[]> {
   const [orders, items, events] = await db.batch([
     db
-      .prepare(`SELECT o.*, r.name AS restaurant_name FROM orders o JOIN restaurants r ON r.id = o.restaurant_id WHERE o.id IN (${which}) ORDER BY o.placed_at DESC`)
+      .prepare(
+        `SELECT o.*, r.name AS restaurant_name FROM orders o JOIN restaurants r ON r.id = o.restaurant_id WHERE o.id IN (${which}) ORDER BY o.placed_at DESC`,
+      )
       .bind(...params),
-    db.prepare(`SELECT i.order_id, i.dish_id, i.name, d.veg_type, i.price, i.quantity FROM order_items i JOIN dishes d ON d.id = i.dish_id WHERE i.order_id IN (${which})`).bind(...params),
+    db
+      .prepare(
+        `SELECT i.order_id, i.dish_id, i.name, d.veg_type, i.price, i.quantity FROM order_items i JOIN dishes d ON d.id = i.dish_id WHERE i.order_id IN (${which})`,
+      )
+      .bind(...params),
     db.prepare(`SELECT order_id, status, at FROM order_events WHERE order_id IN (${which}) ORDER BY at`).bind(...params),
   ]);
   const itemRows = items!.results as (Order["items"][number] & { order_id: string })[];
@@ -74,7 +80,9 @@ export async function cancelOrder(db: D1Database, userId: string, orderId: strin
     const now = await getOrder(db, userId, orderId);
     // It may have moved from PLACED to ACCEPTED a moment ago, which still allows a cancel.
     if (now.can_cancel && (await transition(db, orderId, now.status, "CANCELLED"))) return getOrder(db, userId, orderId);
-    throw new TwiggyError("TOO_LATE_TO_CANCEL", `Order ${orderId} is ${now.status} and can no longer be cancelled.`, { status: now.status });
+    throw new TwiggyError("TOO_LATE_TO_CANCEL", `Order ${orderId} is ${now.status} and can no longer be cancelled.`, {
+      status: now.status,
+    });
   }
   return getOrder(db, userId, orderId);
 }

@@ -41,7 +41,12 @@ const singular = (word: string) => (word.length > 3 && word.endsWith("s") && !wo
 export function normaliseAllergens(input: string[]): string[] {
   const out = new Set<string>();
   for (const raw of input) {
-    const word = singular(raw.trim().toLowerCase().replace(/[\s-]+/g, "_"));
+    const word = singular(
+      raw
+        .trim()
+        .toLowerCase()
+        .replace(/[\s-]+/g, "_"),
+    );
     if (!word || word === "none") continue;
     for (const allergen of ALIASES[word] ?? ALIASES[word.replaceAll("_", "")] ?? [word]) out.add(allergen);
   }
@@ -49,5 +54,4 @@ export function normaliseAllergens(input: string[]): string[] {
 }
 
 /** Allergens the menu data has no label for, such as sesame. We can only match them on the dish name. */
-export const unverifiedAllergens = (allergens: string[]) =>
-  allergens.filter((a) => !(KNOWN_ALLERGENS as readonly string[]).includes(a));
+export const unverifiedAllergens = (allergens: string[]) => allergens.filter((a) => !(KNOWN_ALLERGENS as readonly string[]).includes(a));

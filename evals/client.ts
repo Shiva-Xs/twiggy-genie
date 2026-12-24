@@ -1,6 +1,14 @@
 // Talks to a running Twiggy the way a person does: one message at a time, over HTTP.
 export type ToolCall = { name: string; input: Record<string, unknown>; output: Record<string, unknown> };
-export type Turn = { said: string; reply: string; tools: ToolCall[]; ms: number; models: string[]; inputTokens: number; outputTokens: number };
+export type Turn = {
+  said: string;
+  reply: string;
+  tools: ToolCall[];
+  ms: number;
+  models: string[];
+  inputTokens: number;
+  outputTokens: number;
+};
 export type Profile = { diet: string; allergens: string[]; city: string; budget?: number };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -16,7 +24,9 @@ export async function openSession(baseUrl: string, profile: Profile) {
     return response;
   };
   const json = { "content-type": "application/json" };
-  const { token } = (await (await request("/api/eval/token", { method: "POST", headers: json, body: JSON.stringify(profile) })).json()) as { token: string };
+  const { token } = (await (await request("/api/eval/token", { method: "POST", headers: json, body: JSON.stringify(profile) })).json()) as {
+    token: string;
+  };
   const headers = { ...json, authorization: `Bearer ${token}` };
 
   return {
@@ -45,5 +55,11 @@ function readStream(body: string): Omit<Turn, "said" | "ms"> {
     if (event.type === "error") throw new Error(event.errorText);
     if (event.messageMetadata) metadata = { ...metadata, ...event.messageMetadata };
   }
-  return { reply: reply.trim(), tools: [...tools.values()], models: metadata.models, inputTokens: metadata.input_tokens, outputTokens: metadata.output_tokens };
+  return {
+    reply: reply.trim(),
+    tools: [...tools.values()],
+    models: metadata.models,
+    inputTokens: metadata.input_tokens,
+    outputTokens: metadata.output_tokens,
+  };
 }

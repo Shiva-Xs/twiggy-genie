@@ -1,4 +1,12 @@
-import { convertToModelMessages, createUIMessageStreamResponse, generateId, isStepCount, streamText, toUIMessageStream, type UIMessage } from "ai";
+import {
+  convertToModelMessages,
+  createUIMessageStreamResponse,
+  generateId,
+  isStepCount,
+  streamText,
+  toUIMessageStream,
+  type UIMessage,
+} from "ai";
 import { Hono } from "hono";
 import { z } from "zod";
 import { viewCart } from "../commerce/cart.ts";
@@ -25,14 +33,23 @@ async function loadMessages(db: D1Database, userId: string, limit: number): Prom
 }
 
 const saveMessage = (db: D1Database, userId: string, message: GenieMessage) =>
-  db.prepare("INSERT INTO chat_messages (user_id, message, created_at) VALUES (?, ?, ?)").bind(userId, JSON.stringify(message), Date.now()).run();
+  db
+    .prepare("INSERT INTO chat_messages (user_id, message, created_at) VALUES (?, ?, ?)")
+    .bind(userId, JSON.stringify(message), Date.now())
+    .run();
 
 async function countTurn(db: D1Database, userId: string) {
   const row = await db
-    .prepare("INSERT INTO chat_usage (user_id, day, turns) VALUES (?, date('now'), 1) ON CONFLICT (user_id, day) DO UPDATE SET turns = turns + 1 RETURNING turns")
+    .prepare(
+      "INSERT INTO chat_usage (user_id, day, turns) VALUES (?, date('now'), 1) ON CONFLICT (user_id, day) DO UPDATE SET turns = turns + 1 RETURNING turns",
+    )
     .bind(userId)
     .first<{ turns: number }>();
-  if (row!.turns > TURNS_PER_DAY) throw new TwiggyError("RATE_LIMITED", "That's the daily limit for Genie. You can still order from an MCP assistant, or come back tomorrow.");
+  if (row!.turns > TURNS_PER_DAY)
+    throw new TwiggyError(
+      "RATE_LIMITED",
+      "That's the daily limit for Genie. You can still order from an MCP assistant, or come back tomorrow.",
+    );
 }
 
 /** `appFetch` is the Worker's own handler, which Genie uses to reach /mcp. */
@@ -80,7 +97,12 @@ export const genie = (appFetch: (request: Request, env: Env, ctx: ExecutionConte
           messageMetadata: ({ part }) => {
             if (part.type === "finish-step") steps++;
             if (part.type !== "finish") return undefined;
-            return { models: [...used], input_tokens: part.totalUsage.inputTokens ?? 0, output_tokens: part.totalUsage.outputTokens ?? 0, steps };
+            return {
+              models: [...used],
+              input_tokens: part.totalUsage.inputTokens ?? 0,
+              output_tokens: part.totalUsage.outputTokens ?? 0,
+              steps,
+            };
           },
           onEnd: async ({ responseMessage }) => {
             if (responseMessage.parts.length) await saveMessage(env.DB, user.id, responseMessage as GenieMessage);

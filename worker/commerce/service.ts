@@ -16,7 +16,8 @@ export function commerceFor(env: Env, user: User) {
   const { DB } = env;
   const { id, profile } = user;
   const cartChanged = () => publish(env, id, { type: "cart" });
-  const orderChanged = (o: Order) => publish(env, id, { type: "order", order_id: o.order_id, status: o.status, restaurant: o.restaurant.name });
+  const orderChanged = (o: Order) =>
+    publish(env, id, { type: "order", order_id: o.order_id, status: o.status, restaurant: o.restaurant.name });
 
   return {
     search: (filters: SearchFilters) => searchRestaurants(DB, filters, profile),

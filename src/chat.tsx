@@ -48,7 +48,11 @@ export function ChatScreen({ profile, saved }: { profile: Profile; saved: UIMess
   const [updates, setUpdates] = useState<{ after: number; text: string }[]>([]);
   const count = useRef(saved.length);
   const { cart, orders, failed, refresh, setCart } = useKitchen(
-    useCallback((event) => setUpdates((all) => [...all, { after: count.current, text: `${event.restaurant}: ${STATUS_TEXT[event.status].toLowerCase()}` }]), []),
+    useCallback(
+      (event) =>
+        setUpdates((all) => [...all, { after: count.current, text: `${event.restaurant}: ${STATUS_TEXT[event.status].toLowerCase()}` }]),
+      [],
+    ),
   );
   const spoken = useRef(false);
   const { messages, setMessages, sendMessage, status, error } = useChat({
@@ -87,11 +91,13 @@ export function ChatScreen({ profile, saved }: { profile: Profile; saved: UIMess
   const order = latestOrder(orders);
   const hasCart = Boolean(cart?.items.length);
   const updatesAfter = (n: number) =>
-    updates.filter((u) => u.after === n).map((u, i) => (
-      <p className="update" key={`${n}-${i}`}>
-        {u.text}
-      </p>
-    ));
+    updates
+      .filter((u) => u.after === n)
+      .map((u, i) => (
+        <p className="update" key={`${n}-${i}`}>
+          {u.text}
+        </p>
+      ));
 
   return (
     <main className="chat">
@@ -122,7 +128,9 @@ export function ChatScreen({ profile, saved }: { profile: Profile; saved: UIMess
         >
           {(hasCart || order) && (
             <button type="button" className="bill-tab" aria-expanded={billOpen} onClick={() => setBillOpen(!billOpen)}>
-              <span>{hasCart ? `Bill, ${rupees(cart!.total)}` : `${order!.restaurant.name}: ${STATUS_TEXT[order!.status].toLowerCase()}`}</span>
+              <span>
+                {hasCart ? `Bill, ${rupees(cart!.total)}` : `${order!.restaurant.name}: ${STATUS_TEXT[order!.status].toLowerCase()}`}
+              </span>
               <span>{billOpen ? "Close" : "Open"}</span>
             </button>
           )}
@@ -137,7 +145,13 @@ export function ChatScreen({ profile, saved }: { profile: Profile; saved: UIMess
               enterKeyHint="send"
             />
             {voice.supported && (
-              <button type="button" className="icon" aria-pressed={voice.listening} onClick={voice.toggle} aria-label={voice.listening ? "Stop listening" : "Speak instead"}>
+              <button
+                type="button"
+                className="icon"
+                aria-pressed={voice.listening}
+                onClick={voice.toggle}
+                aria-label={voice.listening ? "Stop listening" : "Speak instead"}
+              >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <rect x="9" y="3" width="6" height="11" rx="3" />
                   <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
@@ -159,7 +173,9 @@ export function ChatScreen({ profile, saved }: { profile: Profile; saved: UIMess
       <aside className={billOpen ? "leaf open" : "leaf"} aria-label="Bill and order">
         {hasCart && <CartBill cart={cart!} profile={profile} busy={busy} onChange={setCart} onOrder={() => send("Yes, order it")} />}
         {order && (!hasCart || order.status !== "DELIVERED") && <OrderBill order={order} onChange={() => void refresh()} />}
-        {!hasCart && !order && <p className="bare">{failed ? "Can’t load your bill. Retrying." : cart ? "Your bill gets written here." : ""}</p>}
+        {!hasCart && !order && (
+          <p className="bare">{failed ? "Can’t load your bill. Retrying." : cart ? "Your bill gets written here." : ""}</p>
+        )}
       </aside>
     </main>
   );

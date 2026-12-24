@@ -22,7 +22,19 @@ export function checkedFor({ diet, allergens }: Profile) {
 }
 
 /** The cart, written like a restaurant bill. */
-export function CartBill({ cart, profile, busy, onChange, onOrder }: { cart: Cart; profile: Profile; busy: boolean; onChange: (cart: Cart) => void; onOrder: () => void }) {
+export function CartBill({
+  cart,
+  profile,
+  busy,
+  onChange,
+  onOrder,
+}: {
+  cart: Cart;
+  profile: Profile;
+  busy: boolean;
+  onChange: (cart: Cart) => void;
+  onOrder: () => void;
+}) {
   const [error, setError] = useState("");
   const change = async (dishId: string, quantity: number) => {
     try {
@@ -43,11 +55,21 @@ export function CartBill({ cart, profile, busy, onChange, onOrder }: { cart: Car
             <span className="dish">{item.name}</span>
             <span className="amount">{rupees(item.line_total)}</span>
             <span className="stepper">
-              <button type="button" disabled={busy} onClick={() => void change(item.dish_id, item.quantity - 1)} aria-label={`One less ${item.name}`}>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void change(item.dish_id, item.quantity - 1)}
+                aria-label={`One less ${item.name}`}
+              >
                 −
               </button>
               <span aria-label="Quantity">{item.quantity}</span>
-              <button type="button" disabled={busy || item.quantity >= 20} onClick={() => void change(item.dish_id, item.quantity + 1)} aria-label={`One more ${item.name}`}>
+              <button
+                type="button"
+                disabled={busy || item.quantity >= 20}
+                onClick={() => void change(item.dish_id, item.quantity + 1)}
+                aria-label={`One more ${item.name}`}
+              >
                 +
               </button>
             </span>
@@ -117,7 +139,11 @@ export function OrderBill({ order, onChange }: { order: Order; onChange: () => v
       </p>
       <ol className="steps" aria-live="polite">
         {steps.map((step) => (
-          <li key={step} className={step === order.status ? "now" : at.has(step) ? "done" : "later"} aria-current={step === order.status ? "step" : undefined}>
+          <li
+            key={step}
+            className={step === order.status ? "now" : at.has(step) ? "done" : "later"}
+            aria-current={step === order.status ? "step" : undefined}
+          >
             <span>{STATUS_TEXT[step]}</span>
             <time>{at.has(step) ? clock(at.get(step)!) : ""}</time>
           </li>

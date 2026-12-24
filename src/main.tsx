@@ -12,7 +12,8 @@ import { OrdersScreen } from "./orders.tsx";
 import { ProfileScreen } from "./profile.tsx";
 import { Welcome } from "./welcome.tsx";
 
-type State = { status: "loading" } | { status: "out" } | { status: "error"; message: string } | { status: "in"; me: Me; messages: UIMessage[] };
+type State =
+  { status: "loading" } | { status: "out" } | { status: "error"; message: string } | { status: "in"; me: Me; messages: UIMessage[] };
 
 function App() {
   const [state, setState] = useState<State>({ status: "loading" });
@@ -23,7 +24,9 @@ function App() {
       const { messages } = await api.chat<UIMessage>();
       setState({ status: "in", me, messages });
     } catch (error) {
-      setState(error instanceof ApiError && error.status === 401 ? { status: "out" } : { status: "error", message: (error as Error).message });
+      setState(
+        error instanceof ApiError && error.status === 401 ? { status: "out" } : { status: "error", message: (error as Error).message },
+      );
     }
   }, []);
   useEffect(() => void load(), [load]);
@@ -78,11 +81,20 @@ function App() {
       )}
       {signedIn && (
         <Routes>
-          <Route path="/" element={<ChatScreen key={signedIn.messages.at(-1)?.id ?? "new"} profile={signedIn.me.profile} saved={signedIn.messages} />} />
+          <Route
+            path="/"
+            element={<ChatScreen key={signedIn.messages.at(-1)?.id ?? "new"} profile={signedIn.me.profile} saved={signedIn.messages} />}
+          />
           <Route path="/orders" element={<OrdersScreen />} />
           <Route
             path="/profile"
-            element={<ProfileScreen profile={signedIn.me.profile} email={signedIn.me.email} onSaved={(profile) => setState({ ...signedIn, me: { ...signedIn.me, profile } })} />}
+            element={
+              <ProfileScreen
+                profile={signedIn.me.profile}
+                email={signedIn.me.email}
+                onSaved={(profile) => setState({ ...signedIn, me: { ...signedIn.me, profile } })}
+              />
+            }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

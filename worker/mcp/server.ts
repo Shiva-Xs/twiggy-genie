@@ -17,7 +17,12 @@ async function reply(work: Promise<object>): Promise<CallToolResult> {
   } catch (error) {
     if (!(error instanceof TwiggyError)) {
       console.error("tool failed", error);
-      return { isError: true, content: [{ type: "text", text: JSON.stringify({ error: { code: "INTERNAL", message: "Something went wrong at Twiggy. Try again." } }) }] };
+      return {
+        isError: true,
+        content: [
+          { type: "text", text: JSON.stringify({ error: { code: "INTERNAL", message: "Something went wrong at Twiggy. Try again." } }) },
+        ],
+      };
     }
     return { isError: true, content: [{ type: "text", text: JSON.stringify(error) }] };
   }
@@ -43,7 +48,8 @@ function buildServer(twiggy: Commerce): McpServer {
     "get_menu",
     {
       title: "Get a menu",
-      description: "The full menu of one restaurant with price, spice, allergens and delivery time. Dishes this user can't have are marked allowed: false with a reason.",
+      description:
+        "The full menu of one restaurant with price, spice, allergens and delivery time. Dishes this user can't have are marked allowed: false with a reason.",
       inputSchema: s.menuInput,
       outputSchema: s.menuOutput,
       annotations: readOnly,
@@ -106,7 +112,10 @@ function buildServer(twiggy: Commerce): McpServer {
       outputSchema: s.trackOutput,
       annotations: readOnly,
     },
-    (input) => reply(input.order_id ? twiggy.order(input.order_id).then((o) => ({ orders: [o] })) : twiggy.recentOrders().then((orders) => ({ orders }))),
+    (input) =>
+      reply(
+        input.order_id ? twiggy.order(input.order_id).then((o) => ({ orders: [o] })) : twiggy.recentOrders().then((orders) => ({ orders })),
+      ),
   );
   server.registerTool(
     "cancel_order",

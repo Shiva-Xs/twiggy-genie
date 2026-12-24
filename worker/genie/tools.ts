@@ -66,7 +66,12 @@ export function waitForYesRule() {
     },
     check(toolName: string, args: Record<string, unknown>): ToolError | null {
       if (toolName !== "place_order" || !issuedThisTurn.has(args.confirmation_id)) return null;
-      return { error: { code: "WAIT_FOR_YES", message: "The user has not answered this preview yet. Show it, ask, and stop. Place the order after they reply yes." } };
+      return {
+        error: {
+          code: "WAIT_FOR_YES",
+          message: "The user has not answered this preview yet. Show it, ask, and stop. Place the order after they reply yes.",
+        },
+      };
     },
   };
 }

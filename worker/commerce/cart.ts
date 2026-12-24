@@ -1,7 +1,16 @@
 import { locate } from "../../shared/cities.ts";
 import type { Cart, Profile } from "../../shared/types.ts";
 import { TwiggyError } from "../errors.ts";
-import { type Dish, type DishRow, getDishAndRestaurant, RESTAURANT_COLUMNS, type Restaurant, type RestaurantRow, toDish, toRestaurant } from "./catalogue.ts";
+import {
+  type Dish,
+  type DishRow,
+  getDishAndRestaurant,
+  RESTAURANT_COLUMNS,
+  type Restaurant,
+  type RestaurantRow,
+  toDish,
+  toRestaurant,
+} from "./catalogue.ts";
 import { etaMinutes } from "./eta.ts";
 import { assertAllowed, extraConfirmationReasons, profileNotes } from "./guardrails.ts";
 
@@ -12,9 +21,7 @@ export type LoadedCart = { restaurant: Restaurant; lines: { dish: Dish; quantity
 // Every trip to D1 costs tens of milliseconds, so reads that belong together go in one batch.
 const cartQueries = (db: D1Database, userId: string) => [
   db.prepare(`SELECT ${RESTAURANT_COLUMNS} FROM restaurants WHERE id = (SELECT restaurant_id FROM carts WHERE user_id = ?)`).bind(userId),
-  db
-    .prepare("SELECT d.*, i.quantity FROM cart_items i JOIN dishes d ON d.id = i.dish_id WHERE i.user_id = ? ORDER BY d.id")
-    .bind(userId),
+  db.prepare("SELECT d.*, i.quantity FROM cart_items i JOIN dishes d ON d.id = i.dish_id WHERE i.user_id = ? ORDER BY d.id").bind(userId),
 ];
 
 function readCart([restaurants, items]: D1Result[]): LoadedCart | null {
@@ -65,7 +72,10 @@ export function assertCanOrderFrom(restaurant: Restaurant, profile: Profile) {
   // `is_open` is the live switch and the only one enforced. `open_hours` is display text (ARCHITECTURE.md, decision 4).
   if (!restaurant.is_open) throw new TwiggyError("RESTAURANT_CLOSED", `${restaurant.name} is closed and can't take orders.`);
   if (restaurant.city !== profile.city) {
-    throw new TwiggyError("OUTSIDE_DELIVERY_AREA", `${restaurant.name} is in ${restaurant.city}. This user's address is in ${profile.city}.`);
+    throw new TwiggyError(
+      "OUTSIDE_DELIVERY_AREA",
+      `${restaurant.name} is in ${restaurant.city}. This user's address is in ${profile.city}.`,
+    );
   }
 }
 
@@ -105,7 +115,9 @@ export async function addToCart(db: D1Database, userId: string, profile: Profile
       .prepare("INSERT INTO carts (user_id, restaurant_id) VALUES (?1, ?2) ON CONFLICT (user_id) DO UPDATE SET restaurant_id = ?2")
       .bind(userId, restaurant.id),
     db
-      .prepare("INSERT INTO cart_items (user_id, dish_id, quantity) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, dish_id) DO UPDATE SET quantity = ?3")
+      .prepare(
+        "INSERT INTO cart_items (user_id, dish_id, quantity) VALUES (?1, ?2, ?3) ON CONFLICT (user_id, dish_id) DO UPDATE SET quantity = ?3",
+      )
       .bind(userId, dish.id, next),
   ]);
 }
