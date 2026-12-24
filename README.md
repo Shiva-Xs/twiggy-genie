@@ -2,8 +2,8 @@
 
 Order food by asking for it, in Twiggy's own chat or in any assistant that speaks MCP. Allergies, diet, budget and the final yes are enforced by the server, so no assistant can skip them.
 
-- **Live:** https://twiggy-genie.0xsj.workers.dev ("Try it as a guest" needs no account)
-- **MCP endpoint:** `https://twiggy-genie.0xsj.workers.dev/mcp`
+- **Live:** https://twiggy.shivateja.dev ("Try it as a guest" needs no account)
+- **MCP endpoint:** `https://twiggy.shivateja.dev/mcp`
 - **How it works, and why:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Test logins
@@ -18,7 +18,7 @@ Order food by asking for it, in Twiggy's own chat or in any assistant that speak
 For a fresh test user:
 
 ```bash
-curl -X POST https://twiggy-genie.0xsj.workers.dev/api/eval/token \
+curl -X POST https://twiggy.shivateja.dev/api/eval/token \
   -H 'content-type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
@@ -30,13 +30,13 @@ For your own account, sign in and use **Profile, Order from Claude**.
 Connect Claude Code:
 
 ```bash
-claude mcp add --transport http twiggy https://twiggy-genie.0xsj.workers.dev/mcp --header "Authorization: Bearer TOKEN"
+claude mcp add --transport http twiggy https://twiggy.shivateja.dev/mcp --header "Authorization: Bearer TOKEN"
 ```
 
 Or MCP Inspector:
 
 ```bash
-npx @modelcontextprotocol/inspector --cli https://twiggy-genie.0xsj.workers.dev/mcp --transport http --header "Authorization: Bearer TOKEN" --method tools/list
+npx @modelcontextprotocol/inspector --cli https://twiggy.shivateja.dev/mcp --transport http --header "Authorization: Bearer TOKEN" --method tools/list
 ```
 
 ## The eight tools
@@ -72,7 +72,7 @@ The app is at http://localhost:5190 and the MCP endpoint at http://localhost:878
 npm test
 ```
 
-To deploy your own: put your account id in `wrangler.jsonc`, run `npx wrangler d1 create twiggy-genie-db` and copy its id there, then `npm run db:remote`, `npx wrangler secret put GEMINI_API_KEY` and `npm run deploy`.
+To deploy your own: put your account id in `wrangler.jsonc` and remove `routes`, run `npx wrangler d1 create twiggy-genie-db` and copy its id there, then `npm run db:remote`, `npx wrangler secret put GEMINI_API_KEY` and `npm run deploy`.
 
 ## Features
 
@@ -96,7 +96,7 @@ Known limits: areas stand in for real addresses, `open_hours` is shown but not e
 
 ## Evals
 
-`npm run evals -- --url https://twiggy-genie.0xsj.workers.dev` runs the 40 sample intents and 9 cases of our own through Genie on the live server. Each case gets a fresh user, sends the message, says yes, and is then scored against the raw dataset in `data/`, not against what the server says about itself.
+`npm run evals -- --url https://twiggy.shivateja.dev` runs the 40 sample intents and 9 cases of our own through Genie on the live server. Each case gets a fresh user, sends the message, says yes, and is then scored against the raw dataset in `data/`, not against what the server says about itself.
 
 <!-- evals:start -->
 Three full runs against the live server on 24 Dec 2026:
