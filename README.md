@@ -56,7 +56,7 @@ A refusal is an MCP tool error with a stable code, such as `ALLERGEN_BLOCKED`, `
 
 ## Run it locally
 
-Needs Node 22 or newer. No Cloudflare account is needed for the API, the MCP server and the tests. Genie's chat needs a Gemini key, or a `wrangler login` for the backup model.
+Needs Node 22 or newer. No Cloudflare account is needed. Genie's chat needs a free Gemini key in `.env`; everything else, including the MCP server and the tests, works without one. The backup model only runs when deployed.
 
 ```bash
 git clone https://github.com/Shiva-Xs/twiggy-genie && cd twiggy-genie
