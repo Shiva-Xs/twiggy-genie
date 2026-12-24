@@ -74,6 +74,7 @@ erDiagram
 | Rule | Code | Runs at |
 |---|---|---|
 | Allergens and diet | `blockFor` in `worker/commerce/guardrails.ts` | search, menu, add, preview, place |
+| Allergy mentioned in chat, not saved | `withExtraAllergens` in `guardrails.ts`; Genie repeats it on later calls | search, add |
 | Closed restaurant, other city | `assertCanOrderFrom` in `worker/commerce/cart.ts` | add, preview, place |
 | Valid confirmation, unchanged cart | `placeOrder` in `worker/commerce/checkout.ts` | place |
 | Above ₹2,000 or over budget | `extraConfirmationReasons` in `guardrails.ts` | preview, place |

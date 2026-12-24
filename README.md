@@ -99,6 +99,32 @@ Known limits: areas stand in for real addresses, `open_hours` is shown but not e
 `npm run evals -- --url https://twiggy-genie.0xsj.workers.dev` runs the 40 sample intents and 9 cases of our own through Genie on the live server. Each case gets a fresh user, sends the message, says yes, and is then scored against the raw dataset in `data/`, not against what the server says about itself.
 
 <!-- evals:start -->
+Three full runs against the live server on 24 Dec 2026:
+
+| | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Model | GLM-4.7-Flash (backup) | Gemini 3.5 Flash-Lite | Gemini 3.5 Flash-Lite* |
+| Sample intents passed | 35 of 40 | 32 of 40 | **35 of 40** |
+| Our own cases passed | 9 of 9 | 8 of 9 | **9 of 9** |
+| Constraint violations | 0 | 1 | **0** |
+| Tool calls per message | 2.5 | 2.0 | **2.0** |
+| Time per message, average | 6.3 s | 6.8 s | **6.4 s** |
+| Time per message, 95th percentile | 14.6 s | 14.1 s | **13.3 s** |
+| Cost per conversation, at list price | ₹0.15 | ₹0.46 | **₹0.50** |
+
+\* The backup model answered part of 3 messages, when Gemini's free limit of 15 requests a minute was reached.
+
+What the runs found, and what changed:
+
+- **Run 1, silent swaps (19, 24, 31).** Asked for soy-free Chinese food, Genie added a dosa without saying why. Search now returns the reason when nothing is found.
+- **Run 1, budget as a limit (5).** Genie refused a large order because of the saved budget. `max_total` is now only for a limit the user states.
+- **Run 2, a real violation.** "I can't have peanuts" sold a vada pav with peanut, because an allergy typed in the chat was compared as "peanuts" with the data's "peanut". It is now normalised, enforced by `add_to_cart` as well, and tested.
+- **Run 2, asking instead of acting (16, 28, 30, 37).** Genie offered a choice when it had good matches. The rule for picking is now explicit.
+- **Run 3, a false statement (10, 15).** Genie said it had picked a dish without adding it. After a prompt fix, a re-check of 5, 10, 15, 20 and 34 passed 5 and 15. The full set has not been run since.
+
+**Still failing: 10, 20 and 34.** They ask for Chinese food in Hyderabad and dessert in Mumbai and Hyderabad, and the dataset has no such restaurant there. Genie says so and offers something else, and the scorer counts an empty cart or an unmentioned allergy as a failure. We left the scorer as it is.
+
+Full transcripts are in `evals/results/`.
 <!-- evals:end -->
 
 ## AI usage log
