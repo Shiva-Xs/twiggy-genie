@@ -5,6 +5,7 @@ import { auth } from "./auth/routes.ts";
 import { deleteExpired } from "./auth/users.ts";
 import { commerce } from "./commerce/routes.ts";
 import { TwiggyError } from "./errors.ts";
+import { genie } from "./genie/routes.ts";
 import type { App } from "./http.ts";
 import { requireBearer } from "./http.ts";
 import { handleMcp } from "./mcp/server.ts";
@@ -22,6 +23,7 @@ app.all("/mcp", requireBearer, (c) => handleMcp(c.req.raw, c.env, c.get("user"))
 
 app.use("/api/*", secureHeaders());
 app.route("/api", auth);
+app.route("/api", genie(app.fetch));
 app.route("/api", commerce);
 
 app.notFound((c) => c.json({ error: { code: "NOT_FOUND", message: "No such route." } }, 404));

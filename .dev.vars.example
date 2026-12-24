@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+# Free key: https://aistudio.google.com/apikey
+# Leave empty to run Genie on the Workers AI backup model only.
+GEMINI_API_KEY=

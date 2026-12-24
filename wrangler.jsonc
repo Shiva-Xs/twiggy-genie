@@ -13,6 +13,10 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "twiggy-genie", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
   ],
+  // Backup LLM for Genie, used when Gemini fails or is out of quota.
+  "ai": { "binding": "AI" },
+  // Set with: npx wrangler secret put GEMINI_API_KEY
+  "secrets": { "required": ["GEMINI_API_KEY"] },
   "durable_objects": {
     "bindings": [
       { "name": "USER_HUB", "class_name": "UserHub" },

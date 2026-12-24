@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [
     cloudflareTest(async () => ({
+      remoteBindings: false, // never reach a real LLM from a test
       wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: { bindings: { TEST_MIGRATIONS: await readD1Migrations("./migrations") } },
     })),
