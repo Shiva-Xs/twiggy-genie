@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "twiggy-genie",
+  // Pinned so a deploy can never land in another account. Change it to your own.
+  "account_id": "97e880c7eba2766ab578ef98da81a325",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
@@ -12,12 +14,11 @@
     "run_worker_first": ["/api/*", "/mcp", "/.well-known/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "twiggy-genie", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "twiggy-genie", "database_id": "5792ee68-6c90-4149-b7a0-3b509d479d83", "migrations_dir": "migrations" }
   ],
   // Backup LLM for Genie, used when Gemini fails or is out of quota.
   "ai": { "binding": "AI" },
-  // Set with: npx wrangler secret put GEMINI_API_KEY
-  "secrets": { "required": ["GEMINI_API_KEY"] },
+  // Gemini's key is a secret: npx wrangler secret put GEMINI_API_KEY
   "durable_objects": {
     "bindings": [
       { "name": "USER_HUB", "class_name": "UserHub" },
