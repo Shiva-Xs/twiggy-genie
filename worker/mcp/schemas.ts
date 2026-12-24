@@ -40,6 +40,7 @@ export const trackOrderInput = z.object({
 export const cancelOrderInput = z.object({ order_id: z.string() });
 
 // Outputs
+const vegType = z.enum(["veg", "egg", "nonveg"]);
 const restaurant = z.object({
   id: z.string(),
   name: z.string(),
@@ -54,7 +55,7 @@ const restaurant = z.object({
 const dish = z.object({
   id: z.string(),
   name: z.string(),
-  veg_type: z.enum(["veg", "egg", "nonveg"]),
+  veg_type: vegType,
   jain_friendly: z.boolean(),
   spice_level: z.number(),
   allergens: z.array(z.string()),
@@ -78,7 +79,7 @@ export const searchOutput = z.object({
 export const menuOutput = z.object({ restaurant, dishes: z.array(dish) });
 export const cartOutput = z.object({
   restaurant: z.object({ id: z.string(), name: z.string(), is_open: z.boolean() }).nullable(),
-  items: z.array(z.object({ dish_id: z.string(), name: z.string(), price: z.number(), quantity: z.number(), line_total: z.number() })),
+  items: z.array(z.object({ dish_id: z.string(), name: z.string(), veg_type: vegType, price: z.number(), quantity: z.number(), line_total: z.number() })),
   total: z.number(),
   eta_minutes: z.number().nullable(),
   notes: z.array(z.string()),
@@ -94,7 +95,7 @@ export const orderOutput = z.object({
   order_id: z.string(),
   status: z.enum(ORDER_STATUSES),
   restaurant: z.object({ id: z.string(), name: z.string() }),
-  items: z.array(z.object({ dish_id: z.string(), name: z.string(), price: z.number(), quantity: z.number() })),
+  items: z.array(z.object({ dish_id: z.string(), name: z.string(), veg_type: vegType, price: z.number(), quantity: z.number() })),
   total: z.number(),
   eta_minutes: z.number(),
   address: z.string(),

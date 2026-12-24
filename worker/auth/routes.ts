@@ -41,6 +41,13 @@ export const auth = new Hono<App>()
     setSession(c, session.token, session.expiresAt);
     return c.json({ ok: true });
   })
+  // Look around without an account: a temporary user, like an eval user, with a session cookie.
+  .post("/auth/guest", rateLimit("AUTH_LIMIT"), async (c) => {
+    const userId = await createEvalUser(c.env.DB, parseProfile({ diet: "veg", allergens: ["peanut"], budget: 500 }));
+    const session = await issueToken(c.env.DB, userId, "session", "Guest");
+    setSession(c, session.token, session.expiresAt);
+    return c.json({ ok: true }, 201);
+  })
   .post("/auth/logout", async (c) => {
     const token = sessionToken(c);
     if (token) await revokeToken(c.env.DB, token);

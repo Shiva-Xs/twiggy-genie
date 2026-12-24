@@ -47,6 +47,7 @@ export function describeCart(cart: LoadedCart | null, profile: Profile): Cart {
     items: cart.lines.map(({ dish, quantity }) => ({
       dish_id: dish.id,
       name: dish.name,
+      veg_type: dish.veg_type,
       price: dish.price,
       quantity,
       line_total: dish.price * quantity,

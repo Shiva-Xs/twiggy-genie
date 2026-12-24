@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import type { Suggestions } from "../shared/types.ts";
+import { mealAt } from "../worker/commerce/suggestions.ts";
 import { distanceKm, etaMinutes } from "../worker/commerce/eta.ts";
 import { http, userWith } from "./helpers.ts";
 
@@ -37,6 +39,8 @@ test("cuisine, name and closed restaurants", async () => {
   expect(all.restaurants.find((r) => r.id === "R091")?.is_open).toBe(false);
   const named = await t.ok<Result>("search_restaurants", { query: "sweet corner 85" });
   expect(named.restaurants.map((r) => r.id)).toEqual(["R085"]);
+  const both = await t.ok<Result>("search_restaurants", { query: "Paneer Butter Masala from Tadka Cafe 73" });
+  expect(both.restaurants.map((r) => r.id)).toEqual(["R073"]);
   const dosas = await t.ok<Result>("search_restaurants", { query: "masala dosas" });
   expect(dosas.restaurants[0]!.dishes[0]!.name).toMatch(/Masala Dosa/);
 });
@@ -45,4 +49,14 @@ test("the REST API gives the same answer as the MCP tool", async () => {
   const t = await userWith({ diet: "veg" });
   const response = await http("/api/restaurants?cuisine=Chinese&max_price=300&sort_by=price", { headers: { authorization: `Bearer ${t.token}` } });
   expect(await response.json()).toEqual(await t.ok("search_restaurants", { cuisine: "Chinese", max_price: 300, sort_by: "price" }));
+});
+
+test("suggestions follow the clock in India and the user's profile", async () => {
+  expect(mealAt(new Date("2026-12-24T02:30:00Z")).meal).toBe("breakfast"); // 8:00 am IST
+  expect(mealAt(new Date("2026-12-24T11:30:00Z")).meal).toBe("snack"); // 5:00 pm
+  expect(mealAt(new Date("2026-12-23T20:30:00Z")).meal).toBe("dinner"); // 2:00 am
+  const t = await userWith({ diet: "jain", allergens: ["dairy"], budget: 400 });
+  const { dishes } = await (await http("/api/suggestions", { headers: { authorization: `Bearer ${t.token}` } })).json<Suggestions>();
+  expect(dishes).toHaveLength(3);
+  for (const d of dishes) expect(d).toMatchObject({ veg_type: "veg", price: expect.toSatisfy((p: number) => p <= 400) });
 });

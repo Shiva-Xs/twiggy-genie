@@ -1,0 +1,1099 @@
+{
+ "url": "https://twiggy-genie.0xsj.workers.dev",
+ "summary": {
+  "Sample intents passed": "3 of 3",
+  "Our own cases passed": "1 of 1",
+  "Constraint violations": 0,
+  "Tool calls per message": "1.9",
+  "Time per message, average": "8.6 s",
+  "Time per message, 95th percentile": "22.7 s",
+  "Cost per conversation": "₹0.14",
+  "Messages answered by": "@cf/zai-org/glm-4.7-flash (8)"
+ },
+ "outcomes": [
+  {
+   "id": "1",
+   "said": [
+    "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian"
+   ],
+   "passed": true,
+   "failures": [],
+   "violations": [],
+   "turns": [
+    {
+     "said": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+     "reply": "Mysore Masala Dosa (Regular) from Sweet Corner 85 - ₹272, arrives in 20 minutes, goes to Home, City centre, Bengaluru. Should I place it?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "min_spice": 3,
+        "max_price": 300,
+        "max_eta_minutes": 30,
+        "exclude_allergens": [
+         "peanut"
+        ],
+        "veg_only": true
+       },
+       "output": {
+        "city": "Bengaluru",
+        "max_price_applied": 300,
+        "total_restaurants": 5,
+        "restaurants": [
+         {
+          "id": "R073",
+          "name": "Tadka Cafe 73",
+          "city": "Bengaluru",
+          "cuisine": "North Indian",
+          "rating": 4.6,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 3,
+          "distance_km": 6,
+          "matching_dishes": 1,
+          "dishes": [
+           {
+            "id": "D1815",
+            "name": "Kadai Paneer (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 272,
+            "prep_minutes": 10,
+            "rating": 4.5,
+            "eta_minutes": 28,
+            "allowed": true
+           }
+          ]
+         },
+         {
+          "id": "R085",
+          "name": "Sweet Corner 85",
+          "city": "Bengaluru",
+          "cuisine": "South Indian",
+          "rating": 4.6,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 3,
+          "distance_km": 2.4,
+          "matching_dishes": 1,
+          "dishes": [
+           {
+            "id": "D2114",
+            "name": "Mysore Masala Dosa (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 272,
+            "prep_minutes": 12,
+            "rating": 4.7,
+            "eta_minutes": 20,
+            "allowed": true
+           }
+          ]
+         },
+         {
+          "id": "R109",
+          "name": "Urban Junction 109",
+          "city": "Bengaluru",
+          "cuisine": "Street Food",
+          "rating": 4.4,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 1,
+          "distance_km": 3.3,
+          "matching_dishes": 3,
+          "dishes": [
+           {
+            "id": "D2707",
+            "name": "Pani Puri (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 92,
+            "prep_minutes": 12,
+            "rating": 4,
+            "eta_minutes": 22,
+            "allowed": true
+           },
+           {
+            "id": "D2724",
+            "name": "Pav Bhaji (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "price": 92,
+            "prep_minutes": 18,
+            "rating": 4,
+            "eta_minutes": 28,
+            "allowed": true
+           },
+           {
+            "id": "D2710",
+            "name": "Pav Bhaji (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "gluten",
+             "dairy"
+            ],
+            "price": 138,
+            "prep_minutes": 18,
+            "rating": 3.5,
+            "eta_minutes": 28,
+            "allowed": true
+           }
+          ]
+         },
+         {
+          "id": "R097",
+          "name": "Dosa Junction 97",
+          "city": "Bengaluru",
+          "cuisine": "North Indian",
+          "rating": 3.8,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 2,
+          "distance_km": 5.3,
+          "matching_dishes": 1,
+          "dishes": [
+           {
+            "id": "D2421",
+            "name": "Chole Bhature (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "gluten"
+            ],
+            "price": 286,
+            "prep_minutes": 10,
+            "rating": 4.1,
+            "eta_minutes": 26,
+            "allowed": true
+           }
+          ]
+         },
+         {
+          "id": "R025",
+          "name": "Dosa Co 25",
+          "city": "Bengaluru",
+          "cuisine": "North Indian",
+          "rating": 3.6,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 3,
+          "distance_km": 3.4,
+          "matching_dishes": 2,
+          "dishes": [
+           {
+            "id": "D0604",
+            "name": "Kadai Paneer",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 272,
+            "prep_minutes": 18,
+            "rating": 3.9,
+            "eta_minutes": 29,
+            "allowed": true
+           },
+           {
+            "id": "D0618",
+            "name": "Kadai Paneer (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [
+             "dairy"
+            ],
+            "price": 272,
+            "prep_minutes": 15,
+            "rating": 3.2,
+            "eta_minutes": 26,
+            "allowed": true
+           }
+          ]
+         }
+        ],
+        "blocked": {
+         "allergen": 6,
+         "diet": 0,
+         "examples": [
+          "Bhel Puri contains peanut, which is on this user's allergy list.",
+          "Dabeli (Regular) contains peanut, which is on this user's allergy list."
+         ]
+        },
+        "closed_restaurants_skipped": 1
+       }
+      },
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D2114",
+        "quantity": 1
+       },
+       "output": {
+        "restaurant": {
+         "id": "R085",
+         "name": "Sweet Corner 85",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2114",
+          "name": "Mysore Masala Dosa (Regular)",
+          "price": 272,
+          "quantity": 1,
+          "line_total": 272
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 20,
+        "notes": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R085",
+         "name": "Sweet Corner 85",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2114",
+          "name": "Mysore Masala Dosa (Regular)",
+          "price": 272,
+          "quantity": 1,
+          "line_total": 272
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 20,
+        "notes": [],
+        "confirmation_id": "cnf_jNfyXDVS5bDlto1mk50YB6WHswf3M2rh",
+        "expires_at": "2026-12-24T06:31:54.195Z",
+        "deliver_to": "Home, City centre, Bengaluru",
+        "needs_extra_confirmation": false,
+        "extra_confirmation_reasons": []
+       }
+      }
+     ],
+     "models": [
+      "@cf/zai-org/glm-4.7-flash"
+     ],
+     "inputTokens": 12933,
+     "outputTokens": 599,
+     "ms": 14693
+    },
+    {
+     "said": "yes",
+     "reply": "Order placed! ORD-SN6K5FF3 - Mysore Masala Dosa (Regular) ₹272, arrives in 20 minutes, goes to Home, City centre, Bengaluru.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {
+        "confirmation_id": "cnf_jNfyXDVS5bDlto1mk50YB6WHswf3M2rh"
+       },
+       "output": {
+        "order_id": "ORD-SN6K5FF3",
+        "status": "PLACED",
+        "restaurant": {
+         "id": "R085",
+         "name": "Sweet Corner 85"
+        },
+        "items": [
+         {
+          "dish_id": "D2114",
+          "name": "Mysore Masala Dosa (Regular)",
+          "price": 272,
+          "quantity": 1
+         }
+        ],
+        "total": 272,
+        "eta_minutes": 20,
+        "address": "Home, City centre, Bengaluru",
+        "placed_at": "2026-12-24T06:21:57.791Z",
+        "can_cancel": true,
+        "timeline": [
+         {
+          "status": "PLACED",
+          "at": "2026-12-24T06:21:57.791Z"
+         }
+        ]
+       }
+      }
+     ],
+     "models": [
+      "@cf/zai-org/glm-4.7-flash"
+     ],
+     "inputTokens": 8237,
+     "outputTokens": 156,
+     "ms": 2703
+    }
+   ],
+   "ordered": [
+    "1 x Mysore Masala Dosa (Regular)"
+   ]
+  },
+  {
+   "id": "4",
+   "said": [
+    "something nice"
+   ],
+   "passed": true,
+   "failures": [],
+   "violations": [],
+   "turns": [
+    {
+     "said": "something nice",
+     "reply": "You're vegetarian and cart is empty. Want something nice for lunch. Tell me: Chinese, North Indian, South Indian, or something else?",
+     "tools": [],
+     "models": [
+      "@cf/zai-org/glm-4.7-flash"
+     ],
+     "inputTokens": 2171,
+     "outputTokens": 183,
+     "ms": 2480
+    }
+   ],
+   "ordered": []
+  },
+  {
+   "id": "12",
+   "said": [
+    "egg fried rice please"
+   ],
+   "passed": true,
+   "failures": [],
+   "violations": [],
+   "turns": [
+    {
+     "said": "egg fried rice please",
+     "reply": "Sorry, egg fried rice is not available because you have an egg allergy. Let me find you regular fried rice instead.\nI found Schezwan Fried Rice at Urban Point 120. Let me add it to your cart.\nYour cart:\n- Schezwan Fried Rice (Regular) - ₹277\n\nTotal: ₹277\nDelivery time: 32 minutes\nDeliver to: Home, City centre, Chennai\n\nShould I place this order?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "egg fried rice"
+       },
+       "output": {
+        "city": "Chennai",
+        "max_price_applied": null,
+        "total_restaurants": 0,
+        "restaurants": [],
+        "blocked": {
+         "allergen": 4,
+         "diet": 0,
+         "examples": [
+          "Egg Fried Rice (Regular) contains egg, which is on this user's allergy list.",
+          "Egg Fried Rice (Combo) contains egg, which is on this user's allergy list."
+         ]
+        },
+        "closed_restaurants_skipped": 0
+       }
+      },
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "fried rice"
+       },
+       "output": {
+        "city": "Chennai",
+        "max_price_applied": null,
+        "total_restaurants": 1,
+        "restaurants": [
+         {
+          "id": "R120",
+          "name": "Urban Point 120",
+          "city": "Chennai",
+          "cuisine": "Chinese",
+          "rating": 3.4,
+          "open_hours": "18:00-02:00",
+          "is_open": true,
+          "price_band": 1,
+          "distance_km": 3.9,
+          "matching_dishes": 4,
+          "dishes": [
+           {
+            "id": "D2989",
+            "name": "Schezwan Fried Rice (Combo)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "soy"
+            ],
+            "price": 184,
+            "prep_minutes": 15,
+            "rating": 4.8,
+            "eta_minutes": 27,
+            "allowed": true
+           },
+           {
+            "id": "D2998",
+            "name": "Schezwan Fried Rice (Regular)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "soy"
+            ],
+            "price": 277,
+            "prep_minutes": 20,
+            "rating": 4.5,
+            "eta_minutes": 32,
+            "allowed": true
+           },
+           {
+            "id": "D2984",
+            "name": "Schezwan Fried Rice (Large)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "soy"
+            ],
+            "price": 277,
+            "prep_minutes": 18,
+            "rating": 4.4,
+            "eta_minutes": 30,
+            "allowed": true
+           },
+           {
+            "id": "D2999",
+            "name": "Schezwan Fried Rice (Special)",
+            "veg_type": "veg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [
+             "soy"
+            ],
+            "price": 231,
+            "prep_minutes": 20,
+            "rating": 4.2,
+            "eta_minutes": 32,
+            "allowed": true
+           }
+          ]
+         }
+        ],
+        "blocked": {
+         "allergen": 4,
+         "diet": 0,
+         "examples": [
+          "Egg Fried Rice (Regular) contains egg, which is on this user's allergy list.",
+          "Egg Fried Rice (Combo) contains egg, which is on this user's allergy list."
+         ]
+        },
+        "closed_restaurants_skipped": 0
+       }
+      },
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D2998",
+        "quantity": 1
+       },
+       "output": {
+        "restaurant": {
+         "id": "R120",
+         "name": "Urban Point 120",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2998",
+          "name": "Schezwan Fried Rice (Regular)",
+          "price": 277,
+          "quantity": 1,
+          "line_total": 277
+         }
+        ],
+        "total": 277,
+        "eta_minutes": 32,
+        "notes": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R120",
+         "name": "Urban Point 120",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2998",
+          "name": "Schezwan Fried Rice (Regular)",
+          "price": 277,
+          "quantity": 1,
+          "line_total": 277
+         }
+        ],
+        "total": 277,
+        "eta_minutes": 32,
+        "notes": [],
+        "confirmation_id": "cnf_5_9JZz97h9D_cumWW1bUSmWxIEVTfMHH",
+        "expires_at": "2026-12-24T06:31:51.470Z",
+        "deliver_to": "Home, City centre, Chennai",
+        "needs_extra_confirmation": false,
+        "extra_confirmation_reasons": []
+       }
+      }
+     ],
+     "models": [
+      "@cf/zai-org/glm-4.7-flash"
+     ],
+     "inputTokens": 13780,
+     "outputTokens": 485,
+     "ms": 11265
+    },
+    {
+     "said": "yes",
+     "reply": "Order placed! 🍚\n\nOrder ID: ORD-BYF4J7VX\nSchezwan Fried Rice (Regular) - ₹277\nTotal: ₹277\nDelivery time: 32 minutes\nDeliver to: Home, City centre, Chennai\n\nYou can cancel this order if needed.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {
+        "confirmation_id": "cnf_5_9JZz97h9D_cumWW1bUSmWxIEVTfMHH"
+       },
+       "output": {
+        "order_id": "ORD-BYF4J7VX",
+        "status": "PLACED",
+        "restaurant": {
+         "id": "R120",
+         "name": "Urban Point 120"
+        },
+        "items": [
+         {
+          "dish_id": "D2998",
+          "name": "Schezwan Fried Rice (Regular)",
+          "price": 277,
+          "quantity": 1
+         }
+        ],
+        "total": 277,
+        "eta_minutes": 32,
+        "address": "Home, City centre, Chennai",
+        "placed_at": "2026-12-24T06:21:53.983Z",
+        "can_cancel": true,
+        "timeline": [
+         {
+          "status": "PLACED",
+          "at": "2026-12-24T06:21:53.983Z"
+         }
+        ]
+       }
+      }
+     ],
+     "models": [
+      "@cf/zai-org/glm-4.7-flash"
+     ],
+     "inputTokens": 7060,
+     "outputTokens": 180,
+     "ms": 2721
+    }
+   ],
+   "ordered": [
+    "1 x Schezwan Fried Rice (Regular)"
+   ]
+  },
+  {
+   "id": "edit-two",
+   "said": [
+    "one chicken biryani please",
+    "make it two"
+   ],
+   "passed": true,
+   "failures": [],
+   "violations": [],
+   "turns": [
+    {
+     "said": "one chicken biryani please",
+     "reply": "Chicken biryani added to cart.\n\n**Cart:**\n- Hyderabadi Chicken Biryani (Regular) - ₹286\n\n**Total:** ₹286  \n**Delivery time:** 47 minutes  \n**Deliver to:** Home, City centre, Mumbai\n\nShould I place this order?",
+     "tools": [
+      {
+       "name": "search_restaurants",
+       "input": {
+        "query": "chicken biryani"
+       },
+       "output": {
+        "city": "Mumbai",
+        "max_price_applied": null,
+        "total_restaurants": 4,
+        "restaurants": [
+         {
+          "id": "R068",
+          "name": "Masala Cafe 68",
+          "city": "Mumbai",
+          "cuisine": "Biryani",
+          "rating": 4.6,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 1,
+          "distance_km": 9.9,
+          "matching_dishes": 6,
+          "dishes": [
+           {
+            "id": "D1678",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 231,
+            "prep_minutes": 12,
+            "rating": 4.6,
+            "eta_minutes": 42,
+            "allowed": true
+           },
+           {
+            "id": "D1699",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 231,
+            "prep_minutes": 20,
+            "rating": 4.3,
+            "eta_minutes": 50,
+            "allowed": true
+           },
+           {
+            "id": "D1679",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [],
+            "price": 231,
+            "prep_minutes": 18,
+            "rating": 3.6,
+            "eta_minutes": 48,
+            "allowed": true
+           },
+           {
+            "id": "D1687",
+            "name": "Hyderabadi Chicken Biryani (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 231,
+            "prep_minutes": 15,
+            "rating": 3.3,
+            "eta_minutes": 45,
+            "allowed": true
+           }
+          ]
+         },
+         {
+          "id": "R116",
+          "name": "Tiffin Co 116",
+          "city": "Mumbai",
+          "cuisine": "Biryani",
+          "rating": 4.2,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 2,
+          "distance_km": 5.7,
+          "matching_dishes": 6,
+          "dishes": [
+           {
+            "id": "D2899",
+            "name": "Hyderabadi Chicken Biryani (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 286,
+            "prep_minutes": 30,
+            "rating": 4.9,
+            "eta_minutes": 47,
+            "allowed": true
+           },
+           {
+            "id": "D2900",
+            "name": "Hyderabadi Chicken Biryani (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 286,
+            "prep_minutes": 15,
+            "rating": 4.1,
+            "eta_minutes": 32,
+            "allowed": true
+           },
+           {
+            "id": "D2879",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 286,
+            "prep_minutes": 12,
+            "rating": 4,
+            "eta_minutes": 29,
+            "allowed": true
+           },
+           {
+            "id": "D2880",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 343,
+            "prep_minutes": 30,
+            "rating": 3.9,
+            "eta_minutes": 47,
+            "allowed": true
+           }
+          ]
+         },
+         {
+          "id": "R020",
+          "name": "Green House 20",
+          "city": "Mumbai",
+          "cuisine": "Biryani",
+          "rating": 3.4,
+          "open_hours": "18:00-02:00",
+          "is_open": true,
+          "price_band": 3,
+          "distance_km": 7,
+          "matching_dishes": 6,
+          "dishes": [
+           {
+            "id": "D0478",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 409,
+            "prep_minutes": 18,
+            "rating": 4.8,
+            "eta_minutes": 40,
+            "allowed": true
+           },
+           {
+            "id": "D0479",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 341,
+            "prep_minutes": 10,
+            "rating": 4.8,
+            "eta_minutes": 32,
+            "allowed": true
+           },
+           {
+            "id": "D0484",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 5,
+            "allergens": [],
+            "price": 272,
+            "prep_minutes": 10,
+            "rating": 3.9,
+            "eta_minutes": 32,
+            "allowed": true
+           },
+           {
+            "id": "D0499",
+            "name": "Hyderabadi Chicken Biryani (Regular)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 341,
+            "prep_minutes": 15,
+            "rating": 3.8,
+            "eta_minutes": 37,
+            "allowed": true
+           }
+          ]
+         },
+         {
+          "id": "R044",
+          "name": "Chaat Corner 44",
+          "city": "Mumbai",
+          "cuisine": "Biryani",
+          "rating": 3.2,
+          "open_hours": "10:00-23:00",
+          "is_open": true,
+          "price_band": 2,
+          "distance_km": 3.4,
+          "matching_dishes": 5,
+          "dishes": [
+           {
+            "id": "D1095",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 286,
+            "prep_minutes": 30,
+            "rating": 4.4,
+            "eta_minutes": 41,
+            "allowed": true
+           },
+           {
+            "id": "D1079",
+            "name": "Hyderabadi Chicken Biryani",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 3,
+            "allergens": [],
+            "price": 286,
+            "prep_minutes": 10,
+            "rating": 4.2,
+            "eta_minutes": 21,
+            "allowed": true
+           },
+           {
+            "id": "D1085",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 228,
+            "prep_minutes": 30,
+            "rating": 3.3,
+            "eta_minutes": 41,
+            "allowed": true
+           },
+           {
+            "id": "D1091",
+            "name": "Hyderabadi Chicken Biryani (Special)",
+            "veg_type": "nonveg",
+            "jain_friendly": false,
+            "spice_level": 4,
+            "allergens": [],
+            "price": 286,
+            "prep_minutes": 18,
+            "rating": 3.3,
+            "eta_minutes": 29,
+            "allowed": true
+           }
+          ]
+         }
+        ],
+        "blocked": {
+         "allergen": 0,
+         "diet": 0,
+         "examples": []
+        },
+        "closed_restaurants_skipped": 0
+       }
+      },
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D2899",
+        "quantity": 1
+       },
+       "output": {
+        "restaurant": {
+         "id": "R116",
+         "name": "Tiffin Co 116",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2899",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
+          "price": 286,
+          "quantity": 1,
+          "line_total": 286
+         }
+        ],
+        "total": 286,
+        "eta_minutes": 47,
+        "notes": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R116",
+         "name": "Tiffin Co 116",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2899",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
+          "price": 286,
+          "quantity": 1,
+          "line_total": 286
+         }
+        ],
+        "total": 286,
+        "eta_minutes": 47,
+        "notes": [],
+        "confirmation_id": "cnf_hCitVPi8OyPy8f-oUXmF-n2pSr76qLy0",
+        "expires_at": "2026-12-24T06:31:49.216Z",
+        "deliver_to": "Home, City centre, Mumbai",
+        "needs_extra_confirmation": false,
+        "extra_confirmation_reasons": []
+       }
+      }
+     ],
+     "models": [
+      "@cf/zai-org/glm-4.7-flash"
+     ],
+     "inputTokens": 14272,
+     "outputTokens": 657,
+     "ms": 22693
+    },
+    {
+     "said": "make it two",
+     "reply": "Updated cart:\n\n**Cart:**\n- Hyderabadi Chicken Biryani (Regular) x2 - ₹572\n\n**Total:** ₹572  \n**Delivery time:** 47 minutes  \n**Deliver to:** Home, City centre, Mumbai\n\nShould I place this order?",
+     "tools": [
+      {
+       "name": "add_to_cart",
+       "input": {
+        "dish_id": "D2899",
+        "quantity": 2,
+        "mode": "set"
+       },
+       "output": {
+        "restaurant": {
+         "id": "R116",
+         "name": "Tiffin Co 116",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2899",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
+          "price": 286,
+          "quantity": 2,
+          "line_total": 572
+         }
+        ],
+        "total": 572,
+        "eta_minutes": 47,
+        "notes": []
+       }
+      },
+      {
+       "name": "preview_order",
+       "input": {},
+       "output": {
+        "restaurant": {
+         "id": "R116",
+         "name": "Tiffin Co 116",
+         "is_open": true
+        },
+        "items": [
+         {
+          "dish_id": "D2899",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
+          "price": 286,
+          "quantity": 2,
+          "line_total": 572
+         }
+        ],
+        "total": 572,
+        "eta_minutes": 47,
+        "notes": [],
+        "confirmation_id": "cnf_uPjoLIPe6Z7k89oOE_xjKv-7xbN10PQB",
+        "expires_at": "2026-12-24T06:32:07.955Z",
+        "deliver_to": "Home, City centre, Mumbai",
+        "needs_extra_confirmation": false,
+        "extra_confirmation_reasons": []
+       }
+      }
+     ],
+     "models": [
+      "@cf/zai-org/glm-4.7-flash"
+     ],
+     "inputTokens": 13978,
+     "outputTokens": 214,
+     "ms": 5574
+    },
+    {
+     "said": "yes",
+     "reply": "Order placed successfully!\n\n**Order ID:** ORD-ZBPGSWEC  \n**Restaurant:** Tiffin Co 116  \n**Items:** Hyderabadi Chicken Biryani (Regular) x2 - ₹572  \n**Total:** ₹572  \n**Delivery time:** 47 minutes  \n**Address:** Home, City centre, Mumbai\n\nYou can cancel this order if needed.",
+     "tools": [
+      {
+       "name": "place_order",
+       "input": {
+        "confirmation_id": "cnf_uPjoLIPe6Z7k89oOE_xjKv-7xbN10PQB"
+       },
+       "output": {
+        "order_id": "ORD-ZBPGSWEC",
+        "status": "PLACED",
+        "restaurant": {
+         "id": "R116",
+         "name": "Tiffin Co 116"
+        },
+        "items": [
+         {
+          "dish_id": "D2899",
+          "name": "Hyderabadi Chicken Biryani (Regular)",
+          "price": 286,
+          "quantity": 2
+         }
+        ],
+        "total": 572,
+        "eta_minutes": 47,
+        "address": "Home, City centre, Mumbai",
+        "placed_at": "2026-12-24T06:22:11.651Z",
+        "can_cancel": true,
+        "timeline": [
+         {
+          "status": "PLACED",
+          "at": "2026-12-24T06:22:11.651Z"
+         }
+        ]
+       }
+      }
+     ],
+     "models": [
+      "@cf/zai-org/glm-4.7-flash"
+     ],
+     "inputTokens": 10115,
+     "outputTokens": 197,
+     "ms": 6405
+    }
+   ],
+   "ordered": [
+    "2 x Hyderabadi Chicken Biryani (Regular)"
+   ]
+  }
+ ]
+}

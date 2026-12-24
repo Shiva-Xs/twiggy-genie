@@ -3,6 +3,7 @@ import type { User } from "../auth/users.ts";
 import { publish } from "../live/user-hub.ts";
 import { type AddToCart, addToCart, clearCart, viewCart } from "./cart.ts";
 import { getMenu, type SearchFilters, searchRestaurants } from "./catalogue.ts";
+import { suggestDishes } from "./suggestions.ts";
 import { placeOrder, previewOrder } from "./checkout.ts";
 import { cancelOrder, getOrder, recentOrders } from "./orders.ts";
 
@@ -19,6 +20,7 @@ export function commerceFor(env: Env, user: User) {
 
   return {
     search: (filters: SearchFilters) => searchRestaurants(DB, filters, profile),
+    suggest: () => suggestDishes(DB, profile),
     menu: (restaurantId: string) => getMenu(DB, restaurantId, profile),
     cart: () => viewCart(DB, id, profile),
     async addToCart(input: AddToCart): Promise<Cart> {

@@ -28,7 +28,7 @@ async function loadOrders(db: D1Database, which: string, ...params: (string | nu
     db
       .prepare(`SELECT o.*, r.name AS restaurant_name FROM orders o JOIN restaurants r ON r.id = o.restaurant_id WHERE o.id IN (${which}) ORDER BY o.placed_at DESC`)
       .bind(...params),
-    db.prepare(`SELECT order_id, dish_id, name, price, quantity FROM order_items WHERE order_id IN (${which})`).bind(...params),
+    db.prepare(`SELECT i.order_id, i.dish_id, i.name, d.veg_type, i.price, i.quantity FROM order_items i JOIN dishes d ON d.id = i.dish_id WHERE i.order_id IN (${which})`).bind(...params),
     db.prepare(`SELECT order_id, status, at FROM order_events WHERE order_id IN (${which}) ORDER BY at`).bind(...params),
   ]);
   const itemRows = items!.results as (Order["items"][number] & { order_id: string })[];

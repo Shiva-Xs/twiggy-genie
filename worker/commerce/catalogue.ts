@@ -100,7 +100,12 @@ export type SearchFilters = {
 
 const DISHES_PER_RESTAURANT = 4;
 /** "Paneer Biryani" matches "Paneer Biryani (Large)". Every word has to appear, in any order. */
-const words = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const FILLER = new Set(["from", "at", "the", "a", "with", "and", "in"]);
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((word) => word && !FILLER.has(word));
 const matches = (haystack: string, needles: string[]) => {
   const text = haystack.toLowerCase();
   return needles.every((n) => text.includes(n) || (n.length > 3 && n.endsWith("s") && text.includes(n.slice(0, -1))));
@@ -131,11 +136,11 @@ export async function searchRestaurants(db: D1Database, filters: SearchFilters, 
   for (const restaurant of (restaurantRows!.results as RestaurantRow[]).map(toRestaurant)) {
     if (cuisine && !matches(restaurant.cuisine, words(cuisine))) continue;
     if (filters.min_rating && restaurant.rating < filters.min_rating) continue;
-    const nameMatches = needles.length > 0 && matches(restaurant.name, needles);
 
     const fits = (byRestaurant.get(restaurant.id) ?? []).filter(
       (dish) =>
-        (!needles.length || nameMatches || matches(`${dish.name} ${restaurant.cuisine}`, needles)) &&
+        // "masala dosa", "Chaat Hub" and "masala dosa from Chaat Hub" all work.
+        matches(`${dish.name} ${restaurant.name} ${restaurant.cuisine}`, needles) &&
         (!filters.veg_only || dish.veg_type === "veg") &&
         (maxPrice === undefined || dish.price <= maxPrice) &&
         (filters.min_spice === undefined || dish.spice_level >= filters.min_spice) &&

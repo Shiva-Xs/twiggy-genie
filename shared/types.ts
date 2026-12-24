@@ -13,7 +13,8 @@ export type Profile = {
   address_line: string;
 };
 
-export type CartLine = { dish_id: string; name: string; price: number; quantity: number; line_total: number };
+export type VegType = "veg" | "egg" | "nonveg";
+export type CartLine = { dish_id: string; name: string; veg_type: VegType; price: number; quantity: number; line_total: number };
 
 export type Cart = {
   restaurant: { id: string; name: string; is_open: boolean } | null;
@@ -27,7 +28,7 @@ export type Order = {
   order_id: string;
   status: OrderStatus;
   restaurant: { id: string; name: string };
-  items: { dish_id: string; name: string; price: number; quantity: number }[];
+  items: { dish_id: string; name: string; veg_type: VegType; price: number; quantity: number }[];
   total: number;
   eta_minutes: number;
   address: string;
@@ -38,3 +39,9 @@ export type Order = {
 
 /** Pushed to every open browser tab of a user over the live WebSocket. */
 export type LiveEvent = { type: "cart" } | { type: "order"; order_id: string; status: OrderStatus; restaurant: string };
+
+/** What to offer on an empty chat: real dishes this user can have, picked for the time of day. */
+export type Suggestions = {
+  meal: "breakfast" | "lunch" | "snack" | "dinner";
+  dishes: { dish_id: string; name: string; veg_type: VegType; price: number; eta_minutes: number; restaurant: string }[];
+};

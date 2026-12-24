@@ -26,6 +26,7 @@ export const commerce = new Hono<App>()
     return c.json(await commerceFor(c.env, c.get("user")).search(filters.data));
   })
   .get("/restaurants/:id/menu", async (c) => c.json(await commerceFor(c.env, c.get("user")).menu(c.req.param("id"))))
+  .get("/suggestions", async (c) => c.json(await commerceFor(c.env, c.get("user")).suggest()))
   .get("/cart", async (c) => c.json(await commerceFor(c.env, c.get("user")).cart()))
   .post("/cart/items", async (c) => c.json(await commerceFor(c.env, c.get("user")).addToCart(await readBody(c, addToCartInput))))
   .delete("/cart", async (c) => c.json(await commerceFor(c.env, c.get("user")).clearCart()))

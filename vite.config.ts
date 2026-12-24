@@ -1,4 +1,3 @@
-import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
@@ -6,6 +5,6 @@ import { defineConfig } from "vite";
 const worker = { target: "http://localhost:8787", ws: true };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   server: { port: 5190, strictPort: true, proxy: { "/api": worker, "/mcp": worker } },
 });
