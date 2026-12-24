@@ -11,7 +11,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { viewCart } from "../commerce/cart.ts";
 import { TwiggyError } from "../errors.ts";
-import { type App, rateLimit, readBody, requireUser } from "../http.ts";
+import { type App, handleError, readBody, requireUser } from "../http.ts";
 import { pickModel } from "./llm.ts";
 import { instructions } from "./prompt.ts";
 import { connectTools } from "./tools.ts";
@@ -55,13 +55,15 @@ async function countTurn(db: D1Database, userId: string) {
 /** `appFetch` is the Worker's own handler, which Genie uses to reach /mcp. */
 export const genie = (appFetch: (request: Request, env: Env, ctx: ExecutionContext) => Response | Promise<Response>) =>
   new Hono<App>()
+    .basePath("/api")
+    .onError(handleError)
     .use("/chat", requireUser)
     .get("/chat", async (c) => c.json({ messages: await loadMessages(c.env.DB, c.get("user").id, 60) }))
     .delete("/chat", async (c) => {
       await c.env.DB.prepare("DELETE FROM chat_messages WHERE user_id = ?").bind(c.get("user").id).run();
       return c.json({ ok: true });
     })
-    .post("/chat", rateLimit("CHAT_LIMIT"), async (c) => {
+    .post("/chat", async (c) => {
       const { text } = await readBody(c, z.object({ text: z.string().trim().min(1).max(1000) }));
       const { env, executionCtx: ctx } = c;
       const user = c.get("user");

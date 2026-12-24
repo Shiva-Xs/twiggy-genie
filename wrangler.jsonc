@@ -23,11 +23,12 @@
   // Gemini's key is a secret: npx wrangler secret put GEMINI_API_KEY
   "durable_objects": {
     "bindings": [
+      { "name": "CHAT_ROOM", "class_name": "ChatRoom" },
       { "name": "USER_HUB", "class_name": "UserHub" },
       { "name": "ORDER_SIMULATOR", "class_name": "OrderSimulator" }
     ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserHub", "OrderSimulator"] }],
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserHub", "OrderSimulator"] }, { "tag": "v2", "new_sqlite_classes": ["ChatRoom"] }],
   // Per-IP limits. They protect the public token endpoint, sign-in and the LLM budget.
   "ratelimits": [
     { "name": "EVAL_TOKEN_LIMIT", "namespace_id": "4101", "simple": { "limit": 60, "period": 60 } },

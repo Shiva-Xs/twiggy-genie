@@ -10,20 +10,20 @@ flowchart LR
   end
   subgraph Worker[Cloudflare Worker]
     Rest[REST API<br/>/api]
-    Chat[Genie agent<br/>/api/chat]
     Mcp[MCP server<br/>/mcp]
     Service[Commerce service<br/>all rules live here]
   end
   LLM[Gemini<br/>Workers AI as backup]
   DB[(D1)]
+  Room[Genie agent, ChatRoom<br/>one per user]
   Sim[OrderSimulator<br/>one per order]
   Hub[UserHub<br/>one per user]
 
   Web -->|cookie| Rest
-  Web -->|cookie| Chat
+  Web -->|cookie, /api/chat| Room
   Claude -->|bearer token| Mcp
-  Chat -->|MCP, user's own token| Mcp
-  Chat <--> LLM
+  Room -->|MCP, user's own token| Mcp
+  Room <--> LLM
   Rest --> Service
   Mcp --> Service
   Service --> DB
@@ -102,10 +102,12 @@ The prompt decides how Genie talks and when it asks. None of the rules above dep
 14. **Two models.** Gemini 3.5 Flash-Lite answers first. If a request to it fails, that same step goes to GLM-4.7-Flash on Workers AI, which needs no key. Genie stays up when a free quota runs out, but slower.
 15. **An empty search explains itself.** The first eval run showed Genie swapping dishes silently, so `search_restaurants` now returns the reason as a sentence. Every MCP client gets it, not only Genie.
 16. **Vercel AI SDK for the agent loop, no agent framework.** It streams, runs tool calls and retries. Everything specific to Genie is four short files in `worker/genie/`.
+17. **The chat runs in a Durable Object, one per user** (`worker/genie/chat-room.ts`). An agent turn used 100 to 300 ms of CPU, and a Worker request on the free plan gets 10 ms. A Durable Object gets 30 seconds.
 
 ## Known weaknesses
 
 - The server can't prove that a person using an outside assistant said yes. It can only prove what was previewed and that nothing changed.
 - Allergen labels come from the dataset. If a label is wrong, the check is wrong.
 - Password hashing is at the platform's ceiling of 100,000 PBKDF2 rounds, below the 600,000 OWASP suggests. Sign-in is limited to 10 tries a minute per IP.
-- The Workers Free plan allows 10 ms of CPU per request. Warm requests are near that and cold ones go over. No request was rejected in a test of 270, but a busy real service would need the paid plan.
+- The Workers Free plan allows 10 ms of CPU per request. Warm MCP requests are near that and cold ones go over. No request was rejected in a test of 270, but a busy real service would need the paid plan.
+- Gemini's free quota allows few requests a minute, and one order takes about six. With a few people ordering at once, some messages are answered by the backup model.

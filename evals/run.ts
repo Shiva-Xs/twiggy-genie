@@ -1,8 +1,9 @@
-// npm run evals -- [--url https://...] [--set sample|extra|all] [--ids 1,5] [--parallel 2]
+// npm run evals -- [--url https://...] [--set sample|extra|all] [--ids 1,5] [--parallel 2] [--pause 0]
+// --pause waits that many seconds after each case, to stay under a free per-minute LLM limit.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { type Case, extraCases, sampleCases } from "./cases.ts";
-import { openSession } from "./client.ts";
+import { openSession, sleep } from "./client.ts";
 import { type Outcome, runCase } from "./score.ts";
 
 const { values: args } = parseArgs({
@@ -11,6 +12,7 @@ const { values: args } = parseArgs({
     set: { type: "string", default: "all" },
     ids: { type: "string" },
     parallel: { type: "string", default: "2" },
+    pause: { type: "string", default: "0" },
   },
 });
 
@@ -44,6 +46,7 @@ async function worker() {
     }
     outcomes.push(outcome);
     console.log(`${outcome.passed ? "pass" : "FAIL"}  ${test.id.padEnd(20)} ${[...outcome.failures, ...outcome.violations].join("; ")}`);
+    if (queue.length) await sleep(Number(args.pause) * 1000);
   }
 }
 await Promise.all(Array.from({ length: Number(args.parallel) }, worker));

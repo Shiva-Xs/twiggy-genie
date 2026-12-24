@@ -1,4 +1,4 @@
-import type { Context, MiddlewareHandler } from "hono";
+import type { Context, ErrorHandler, MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import type { z } from "zod";
 import { type User, userForToken } from "./auth/users.ts";
@@ -49,3 +49,12 @@ export async function readBody<T extends z.ZodType>(c: Context, schema: T): Prom
   const issue = parsed.error.issues[0]!;
   throw new TwiggyError("BAD_REQUEST", `${issue.path.join(".") || "body"}: ${issue.message}`);
 }
+
+export const handleError: ErrorHandler<App> = (error, c) => {
+  if (error instanceof TwiggyError) {
+    if (error.code === "UNAUTHORIZED") c.header("www-authenticate", 'Bearer realm="twiggy"');
+    return c.json(error, error.status);
+  }
+  console.error(error);
+  return c.json({ error: { code: "INTERNAL", message: "Something went wrong. Try again." } }, 500);
+};

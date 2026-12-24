@@ -11,7 +11,7 @@ export type Turn = {
 };
 export type Profile = { diet: string; allergens: string[]; city: string; budget?: number };
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function openSession(baseUrl: string, profile: Profile) {
   const request = async (path: string, init: RequestInit = {}, retries = 4): Promise<Response> => {
